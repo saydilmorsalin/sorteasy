@@ -50,8 +50,9 @@ h2{margin:0;font-size:15px;color:var(--muted);font-weight:600}
 nav{position:sticky;bottom:0;display:flex;justify-content:space-around;background:var(--card);border-top:1px solid var(--line2);padding:6px 0 calc(8px + env(safe-area-inset-bottom))}
 nav button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--muted);min-width:56px;padding:6px 0}
 nav button.on{color:var(--link);font-weight:700}
+nav{align-items:flex-end}nav button.fab{position:relative;top:-14px;gap:4px;color:var(--link);font-weight:700}nav .fabc{width:62px;height:62px;border-radius:50%;background:#0F766E;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(15,118,110,.35);border:4px solid var(--card)}nav button.fab:active .fabc{transform:scale(.94)}
 .back{border:0;background:none;display:flex;align-items:center;gap:4px;font-size:15px;font-weight:600;min-height:44px;padding:0;color:var(--text)}
-.result{border-radius:22px;padding:22px;color:#fff;display:flex;flex-direction:column;gap:4px}
+.result{position:relative;border-radius:22px;padding:22px 86px 22px 22px;color:#fff;display:flex;flex-direction:column;gap:4px}
 .result .big{font-size:32px;font-weight:800;line-height:1.1}
 .result .sub{font-size:15px;opacity:.92}
 .ko-box{background:var(--t-green);border-radius:16px;padding:14px 16px;font-size:15px;display:flex;justify-content:space-between;align-items:center;gap:10px}
@@ -195,14 +196,15 @@ function shrink(file){return new Promise(function(res,rej){var img=new Image();i
 function callAI(b64){if(AI_URL.indexOf("https://")!==0)return Promise.reject(new Error("AI not set up"));
 return fetch(AI_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({image:b64,lang:L()})}).then(function(r){if(!r.ok)throw new Error("http "+r.status);return r.json();}).then(function(d){
 if(d.error)throw new Error(d.error);var parts=((d.candidates||[])[0]||{}).content;parts=parts&&parts.parts||[];var txt=parts.map(function(p){return p.text||"";}).join("").replace(/```json|```/g,"").trim();return JSON.parse(txt.slice(txt.indexOf("{"),txt.lastIndexOf("}")+1));});}
-function identify(){U.ai={status:"loading"};U.aiMsg=null;U.view="ai";render();
-shrink().then(function(b64){return callAI(b64);}).then(function(j){
+var aiTimer=null;function stopSteps(){if(aiTimer){clearInterval(aiTimer);aiTimer=null;}}
+function identify(){U.ai={status:"loading"};U.aiMsg=null;U.aiStep=0;U.view="ai";render();stopSteps();aiTimer=setInterval(function(){if(U.view!=="ai"){stopSteps();return;}if((U.aiStep||0)<2){U.aiStep++;render();}},1700);
+shrink().then(function(b64){if(U.aiStep<1){U.aiStep=1;render();}return callAI(b64);}).then(function(j){stopSteps();
 S.log.aiScans++;var id=String(j.id||"").trim();var conf=typeof j.confidence==="number"?j.confidence:null;
 if(BYID[id]){U.item=BYID[id];U.ai={status:"item",conf:conf,rated:false};U.from="scan";U.rated=false;U.showKo=false;logView(id);S.log.aiItems.push(id);save();U.view="result";render();}
 else if(id==="other"&&CAT[j.category]){U.ai={status:"other",conf:conf,rated:false,name:j.item_name||"?",ko:j.item_ko||"",cat:j.category,reason:j.reason||"",how:j.how||"",where:j.where_ko||""};S.log.aiOther.push((j.item_name||"?")+" ("+j.category+")");var ro={o:1,n:U.ai.name,k:U.ai.ko,c:U.ai.cat,r:U.ai.reason,h:U.ai.how,w:U.ai.where};S.recent=[ro].concat((S.recent||[]).filter(function(x){return !(x&&x.o&&x.n===ro.n);})).slice(0,6);save();U.view="aiother";render();}
 else{S.log.aiUnclear++;save();U.aiMsg="aiFail";U.q="";U.view="pick";render();}
 window.scrollTo(0,0);
-}).catch(function(e){S.log.aiErrors++;save();U.aiMsg="aiError";U.q="";U.view="pick";render();});}
+}).catch(function(e){stopSteps();S.log.aiErrors++;save();U.aiMsg="aiError";U.q="";U.view="pick";render();});}
 
 /* ---------- District bag & sticker colours ----------
    General waste bag colours: Seo-gu Facilities Management Corp. table "자치구별 봉투색상" (current/신봉투 colours).
@@ -249,6 +251,12 @@ Object.assign(T.vi,{"theme": "Giao diện", "auto": "Tự động", "light": "S�
 Object.assign(T.zh,{"theme": "主题", "auto": "自动", "light": "浅色", "dark": "深色", "updateBtn": "更新我的结果"});
 Object.assign(T.ne,{"theme": "थिम", "auto": "स्वचालित", "light": "उज्यालो", "dark": "अँध्यारो", "updateBtn": "मेरो नतिजा अपडेट गर्नुहोस्"});
 Object.assign(T.uz,{"theme": "Mavzu", "auto": "Avto", "light": "Yorug‘", "dark": "Qorong‘i", "updateBtn": "Natijalarimni yangilash"});
+T.en.aiSteps=["Uploading photo…", "AI is identifying the item…", "Finding the right bin…"];
+T.bn.aiSteps=["ছবি আপলোড হচ্ছে…", "AI জিনিসটি চিনছে…", "সঠিক বিন খোঁজা হচ্ছে…"];
+T.vi.aiSteps=["Đang tải ảnh lên…", "AI đang nhận diện đồ vật…", "Đang tìm thùng phù hợp…"];
+T.zh.aiSteps=["正在上传照片…", "AI正在识别物品…", "正在查找正确的垃圾桶…"];
+T.ne.aiSteps=["फोटो अपलोड हुँदैछ…", "AI ले वस्तु चिन्दैछ…", "सही बिन खोज्दैछ…"];
+T.uz.aiSteps=["Rasm yuklanmoqda…", "AI narsani aniqlamoqda…", "To‘g‘ri idish izlanmoqda…"];
 /* ---------- State ---------- */
 var KEY="sorteasy_gj_v1";var APP_VERSION="1.0";
 var RS1=["chicken_bones","banana","eggshells","pet","tea_bag","rice","pizza_box","battery"],RS2=["fish_bones","apple","shellfish","can","coffee","noodles","dirty_container","bulb"];
@@ -266,14 +274,16 @@ function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp
 function nm(i){return i[L()]||i.en;}
 function info(i){var ty=TY[i.type];return{cat:ty.cat,bin:ty.bin,why:tx(ty.why),how:ty.how?tx(ty.how):(ty.cat==="general"?tx(HOW_GENERAL):"")};}
 function catName(c){return t("cat_"+c);}
+var CATIC={food:"M12 8c-1.5-2.5-7-2.5-7 2.5C5 15.5 8 20 10.5 20c.8 0 1-.4 1.5-.4s.7.4 1.5.4C16 20 19 15.5 19 10.5 19 5.5 13.5 5.5 12 8zM12 8c0-2.2 1.2-4 3.5-4.5",general:"M7 9h10l-1.2 11H8.2zM9.5 9a2.5 2.5 0 0 1 5 0M7 9l-1-2h12l-1 2",recycle:"M20 12a8 8 0 0 1-13.7 5.7M4 12A8 8 0 0 1 17.7 6.3M18 2.5v4h-4M6 21.5v-4h4",special:"M6 7h10a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1zM19.5 10v4M11.5 8.5l-2 3.5h3l-2 3.5"};
+function catIco(c,sz,col){return CATIC[c]?ico(CATIC[c],sz||16,col):"";}
 function binName(b,c){return BIN[b].n?tx(BIN[b].n):catName(c);}
-function tag(c){return '<span class="tag" style="color:'+CAT[c].tx+';background:'+CAT[c].bg+'">'+esc(catName(c))+'</span>';}
+function tag(c){return '<span class="tag" style="color:'+CAT[c].tx+';background:'+CAT[c].bg+';display:inline-flex;align-items:center;gap:4px">'+catIco(c,13)+esc(catName(c))+'</span>';}
 function distName(id){var d=DISTRICTS.find(function(x){return x[0]===id;});return d?d[1]+" "+d[2]:"";}
 function find(q){q=q.trim().toLowerCase();if(!q)return[];return ITEMS.filter(function(i){return[i.en,i.ko,i.bn,i.vi,i.zh,i.ne,i.uz,i.kw].join(" ").toLowerCase().indexOf(q)>=0;});}
 function rows(list){if(!list.length)return '<div class="card small">'+esc(t("noResults"))+'</div>';return '<div class="list">'+list.map(function(i){return '<button class="row" data-a="item" data-id="'+i.id+'"><span style="display:flex;flex-direction:column;gap:2px"><span class="nm">'+esc(nm(i))+'</span><span class="ko">'+esc(i.ko)+'</span></span>'+tag(info(i).cat)+'</button>';}).join("")+'</div>';}
 function ico(p,s,c){return '<svg aria-hidden="true" width="'+(s||22)+'" height="'+(s||22)+'" viewBox="0 0 24 24" fill="none" stroke="'+(c||"currentColor")+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="'+p+'"/></svg>';}
 var IC={home:"M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z",scan:"M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M9 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0",items:"M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01",learn:"M12 3l9 5-9 5-9-5zM7 10.5V16c3 2 7 2 10 0v-5.5",area:"M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11zM12 8.5a1.5 1.5 0 1 0 0 3a1.5 1.5 0 1 0 0-3",back:"M15 18l-6-6 6-6",cam:"M3 7h3l2-3h8l2 3h3v13H3zM12 9a4 4 0 1 0 0 8a4 4 0 1 0 0-8",pin:"M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z",full:"M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"};
-function nav(){var v=U.view==="result"||U.view==="pick"||U.view==="ai"||U.view==="aiother"?(U.from==="scan"?"scan":U.from):U.view;var b=[["home","nav_home"],["scan","nav_scan"],["items","nav_items"],["learn","nav_learn"],["area","nav_area"]];return '<nav>'+b.map(function(x){return '<button data-a="go" data-v="'+x[0]+'" class="'+(v===x[0]?"on":"")+'">'+ico(IC[x[0]])+esc(t(x[1]))+'</button>';}).join("")+'</nav>';}
+function nav(){var v=U.view==="result"||U.view==="pick"||U.view==="ai"||U.view==="aiother"?(U.from==="scan"?"scan":U.from):U.view;var b=[["home","nav_home"],["items","nav_items"],["scan","nav_scan"],["learn","nav_learn"],["area","nav_area"]];return '<nav>'+b.map(function(x){if(x[0]==="scan")return '<button data-a="go" data-v="scan" class="fab'+(v==="scan"?" on":"")+'" aria-label="'+esc(t("scanBtn"))+'"><span class="fabc">'+ico(IC.scan,30,"#fff")+'</span>'+esc(t(x[1]))+'</button>';return '<button data-a="go" data-v="'+x[0]+'" class="'+(v===x[0]?"on":"")+'">'+ico(IC[x[0]])+esc(t(x[1]))+'</button>';}).join("")+'</nav>';}
 function logView(id){S.recent=[id].concat((S.recent||[]).filter(function(x){return x!==id;})).slice(0,6);S.log.viewed.push(id);if(S.log.viewed.length>200)S.log.viewed.shift();save();}
 
 /* ---------- Views ---------- */
@@ -304,7 +314,7 @@ function pickBody(){if(U.q.trim())return rows(find(U.q));return '<div class="gri
 function vResult(){var i=U.item,f=info(i),c=CAT[f.cat];var gw=f.bin==="general"&&S.district==="gwangsangu";
 return '<div class="main"><button class="back" data-a="back">'+ico(IC.back)+esc(t("back"))+'</button>'+
 '<div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:21px;font-weight:750">'+esc(nm(i))+'</span><span class="small">'+esc(i.ko)+'</span></div>'+
-'<div class="result" style="background:'+c.c+'"><span style="font-size:13px;font-weight:700;opacity:.85;text-transform:uppercase">'+esc(t("putIn"))+'</span><span class="big">'+esc(binName(f.bin,f.cat))+'</span><span class="sub">'+esc(BIN[f.bin].ko)+(f.cat!==("x")&&BIN[f.bin].n?" · "+esc(catName(f.cat)):"")+'</span></div>'+(f.bin==="general"?genBagCard():f.bin==="food"?foodCard():"")+aiBanner()+
+'<div class="result" style="background:'+c.c+'"><span style="position:absolute;right:18px;top:50%;transform:translateY(-50%);width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center">'+catIco(c===CAT.food?"food":c===CAT.general?"general":c===CAT.recycle?"recycle":"special",32,"#fff")+'</span><span style="font-size:13px;font-weight:700;opacity:.85;text-transform:uppercase">'+esc(t("putIn"))+'</span><span class="big">'+esc(binName(f.bin,f.cat))+'</span><span class="sub">'+esc(BIN[f.bin].ko)+(f.cat!==("x")&&BIN[f.bin].n?" · "+esc(catName(f.cat)):"")+'</span></div>'+(f.bin==="general"?genBagCard():f.bin==="food"?foodCard():"")+aiBanner()+
 '<div class="card"><span class="label">'+esc(t("why"))+'</span><span style="font-size:15px;line-height:1.5">'+esc(f.why)+'</span></div>'+
 (f.how?'<div class="card"><span class="label">'+esc(t("how"))+'</span><span style="font-size:15px;line-height:1.5">'+esc(f.how)+'</span>'+'</div>':"")+
 '<div class="ko-box"><span><b>'+esc(t("showKo"))+'</b><br><span class="small">'+esc(i.ko)+' → '+esc(BIN[f.bin].ko)+'</span></span><button class="chip on" data-a="showko" aria-label="'+esc(t("showKo"))+'">'+ico(IC.full,18,"#fff")+'</button></div>'+
@@ -316,11 +326,12 @@ function aiBanner(){var a=U.ai;if(!a||a.recent||(a.status!=="item"&&a.status!=="
 return (U.photo?'<img class="photo" style="max-height:130px" src="'+U.photo+'" alt="">':"")+'<div class="card" style="background:var(--t-green);gap:8px"><span class="small" style="color:var(--link);font-weight:700">'+esc(t("aiFound"))+(a.conf!=null?' · '+esc(t("aiConf"))+' '+Math.round(a.conf*100)+'%':"")+'</span>'+
 (a.rated?'<b style="color:var(--link);font-size:14px">'+esc(t("thanks"))+'</b>':'<div class="yn">'+esc(t("aiRight"))+' <button data-a="airate" data-r="yes">'+esc(t("yes"))+'</button><button data-a="airate" data-r="no">'+esc(t("no"))+'</button></div>')+
 '<button class="back" style="color:var(--link);font-size:14px;min-height:40px" data-a="aipick">'+esc(t("notRight"))+'</button></div>';}
-function vAi(){return '<div class="main" style="align-items:center;text-align:center;justify-content:center;min-height:70vh">'+(U.photo?'<img class="photo" src="'+U.photo+'" alt="">':"")+'<div class="spin" aria-hidden="true"></div><h1 style="font-size:22px">'+esc(t("aiLooking"))+'</h1></div>';}
+function vAi(){var st=t("aiSteps"),k=Math.min(U.aiStep||0,st.length-1);return '<div class="main" style="align-items:center;text-align:center;justify-content:center;min-height:70vh">'+(U.photo?'<img class="photo" src="'+U.photo+'" alt="">':"")+'<div class="spin" aria-hidden="true"></div><h1 style="font-size:22px" aria-live="polite">'+esc(st[k])+'</h1>'+
+'<div style="display:flex;flex-direction:column;gap:8px;width:100%;max-width:300px;text-align:left">'+st.map(function(x,i){var done=i<k,cur=i===k;return '<div style="display:flex;align-items:center;gap:10px;font-size:14px;color:'+(i>k?"var(--muted2)":"var(--text)")+';font-weight:'+(cur?700:400)+'"><span style="width:22px;height:22px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:'+(done?"#0F766E":cur?"var(--t-green)":"var(--line2)")+';border:'+(cur?"2px solid #0F766E":"0")+'">'+(done?ico("M5 12l5 5 9-9",14,"#fff"):"")+'</span>'+esc(x)+'</div>';}).join("")+'</div></div>';}
 var CATKO={food:"음식물쓰레기",general:"일반쓰레기 (종량제봉투)",recycle:"재활용",special:"별도 수거"};
 function vAiOther(){var a=U.ai,c=CAT[a.cat];return '<div class="main"><button class="back" data-a="go" data-v="scan">'+ico(IC.back)+esc(t("back"))+'</button>'+
 '<div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:21px;font-weight:750">'+esc(a.name)+'</span><span class="small">'+esc(a.ko)+'</span></div>'+
-'<div class="result" style="background:'+c.c+'"><span style="font-size:13px;font-weight:700;opacity:.85;text-transform:uppercase">'+esc(t("putIn"))+'</span><span class="big">'+esc(catName(a.cat))+'</span><span class="sub">'+esc(CATKO[a.cat])+'</span></div>'+(a.cat==="general"?genBagCard():a.cat==="food"?foodCard():"")+aiBanner()+
+'<div class="result" style="background:'+c.c+'"><span style="position:absolute;right:18px;top:50%;transform:translateY(-50%);width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center">'+catIco(c===CAT.food?"food":c===CAT.general?"general":c===CAT.recycle?"recycle":"special",32,"#fff")+'</span><span style="font-size:13px;font-weight:700;opacity:.85;text-transform:uppercase">'+esc(t("putIn"))+'</span><span class="big">'+esc(catName(a.cat))+'</span><span class="sub">'+esc(CATKO[a.cat])+'</span></div>'+(a.cat==="general"?genBagCard():a.cat==="food"?foodCard():"")+aiBanner()+
 (a.reason?'<div class="card"><span class="label">'+esc(t("why"))+'</span><span style="font-size:15px;line-height:1.5">'+esc(a.reason)+'</span></div>':"")+
 '<div class="card"><span class="label">'+esc(t("how"))+'</span><span style="font-size:15px;line-height:1.55">'+esc(a.how||(a.cat==="general"?tx(HOW_GENERAL):a.cat==="food"?tx(TY.soft.how):tx(CATHOW[a.cat])))+'</span>'+'</div>'+
 '<div class="ko-box"><span><b>'+esc(t("showKo"))+'</b><br><span class="small">'+esc(a.ko)+' → '+esc(a.where||CATKO[a.cat])+'</span></span></div>'+
@@ -328,7 +339,7 @@ function vAiOther(){var a=U.ai,c=CAT[a.cat];return '<div class="main"><button cl
 '<button class="btn" data-a="go" data-v="scan">'+esc(t("scanAnother"))+'</button><p class="note">'+esc(t("disclaimer"))+'</p></div>';}
 
 function guideCards(){var k=DBAG[S.district]||"pink";return [
-['<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">'+["food","general","recycle","special"].map(function(c){return '<div style="background:'+CAT[c].bg+';color:'+CAT[c].tx+';border-radius:14px;padding:14px 10px;font-weight:800;font-size:15px;text-align:center">'+esc(catName(c))+'</div>';}).join("")+'</div>',t("g1t"),t("g1b")],
+['<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">'+["food","general","recycle","special"].map(function(c){return '<div style="background:'+CAT[c].bg+';color:'+CAT[c].tx+';border-radius:14px;padding:14px 10px;font-weight:800;font-size:15px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px">'+catIco(c,28)+esc(catName(c))+'</div>';}).join("")+'</div>',t("g1t"),t("g1b")],
 ['<div style="display:flex;justify-content:center">'+bagSvg(COL[k][0],90)+'</div><div style="text-align:center;font-weight:800;font-size:17px">'+esc(distName(S.district))+' · '+esc(colName(k))+'</div>',t("g2t"),t("g2b")],
 ['<div class="chips" style="justify-content:center">'+["chicken_bones","shellfish","eggshells","fruit_seeds","onion_skin","tea_bag"].map(function(id){return '<span class="tag" style="color:var(--c-general);background:var(--t-blue);font-size:13px">'+esc(nm(BYID[id]))+'</span>';}).join("")+'</div>',t("g3t"),t("g3b")]];}
 function vGuide(){var g=U.g||0,c=guideCards(),last=g===c.length-1;
@@ -337,7 +348,7 @@ return '<div class="main"><div class="gcard">'+c[g][0]+'<h1 style="font-size:24p
 function vRs(){var r=U.rs;var opts=[["food","cat_food"],["general","cat_general"],["recycle","cat_recycle"],["special","cat_special"],["dk","dontKnow"]];
 if(r.step==="intro")return '<div class="main"><button class="back" data-a="go" data-v="home">'+ico(IC.back)+esc(t("back"))+'</button><h1>'+esc(t("rsBtnT"))+'</h1><div class="card"><span style="font-size:15px;line-height:1.6">'+esc(t("rsIntro"))+'</span></div><button class="btn" data-a="rsbegin">'+esc(t("rsStart"))+'</button></div>';
 if(r.step==="r1"||r.step==="r2"){var set=r.step==="r1"?RS1:RS2,ans=r.step==="r1"?r.a1:r.a2,i=ans.length,it=BYID[set[i]];
-return '<div class="main"><h2 style="color:var(--c-food)">'+esc(t(r.step==="r1"?"round1":"round2"))+'</h2><div class="small">'+(i+1)+' / '+set.length+'</div><div class="bar"><i style="width:'+(i/set.length*100)+'%"></i></div><div class="card" style="padding:24px;align-items:center;text-align:center"><span style="font-size:24px;font-weight:800">'+esc(nm(it))+'</span><span class="small">'+esc(it.ko)+'</span></div>'+opts.map(function(o){return '<button class="opt" data-a="rsans" data-o="'+o[0]+'">'+esc(t(o[1]))+'</button>';}).join("")+'</div>';}
+return '<div class="main"><h2 style="color:var(--c-food)">'+esc(t(r.step==="r1"?"round1":"round2"))+'</h2><div class="small">'+(i+1)+' / '+set.length+'</div><div class="bar"><i style="width:'+(i/set.length*100)+'%"></i></div><div class="card" style="padding:24px;align-items:center;text-align:center"><span style="font-size:24px;font-weight:800">'+esc(nm(it))+'</span><span class="small">'+esc(it.ko)+'</span></div>'+opts.map(function(o){return '<button class="opt" data-a="rsans" data-o="'+o[0]+'" style="display:flex;align-items:center;gap:12px">'+(CAT[o[0]]?'<span style="color:'+CAT[o[0]].tx+';display:flex">'+catIco(o[0],22)+'</span>':'<span style="width:22px;text-align:center;font-weight:800;color:var(--muted2)">?</span>')+esc(t(o[1]))+'</button>';}).join("")+'</div>';}
 if(r.step==="mid")return '<div class="main" style="justify-content:center;text-align:center;min-height:70vh"><h1>'+esc(t("r1done"))+'</h1><button class="btn" data-a="rsguide">'+esc(t("guideBtn"))+'</button></div>';
 if(r.step==="fb")return '<div class="main"><h1>'+esc(t("fbT"))+'</h1><div class="card" style="gap:10px"><b>'+esc(t("fbEase"))+'</b><div class="scale">'+[1,2,3,4,5].map(function(n){return '<button class="'+(r.ease===n?"on":"")+'" data-a="rsease" data-n="'+n+'">'+n+'</button>';}).join("")+'</div><span class="small">'+esc(t("fbEaseHint"))+'</span></div>'+
 '<div class="card" style="gap:10px"><b>'+esc(t("fbAgain"))+'</b><div class="chips">'+[["yes","yes"],["maybe","maybe"],["no","no"]].map(function(o){return '<button class="chip '+(r.again===o[0]?"on":"")+'" data-a="rsagain" data-v="'+o[0]+'">'+esc(t(o[1]))+'</button>';}).join("")+'</div></div>'+
@@ -358,7 +369,7 @@ return ["BEGIN:VEVENT","UID:sorteasy-"+S.tid+"-"+days[k]+"@sorteasy","DTSTAMP:"+
 return ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//SortEasy Gwangju//EN","CALSCALE:GREGORIAN"].concat(ev).concat(["END:VCALENDAR"]).join("\r\n");}
 
 function vItems(){var tabs=["all","food","general","recycle","special"];return '<div class="main"><h1>'+esc(t("nav_items"))+'</h1><input class="search" id="q" type="search" placeholder="'+esc(t("searchPh"))+'" value="'+esc(U.q)+'">'+
-'<div class="tabs">'+tabs.map(function(k){return '<button class="chip '+(U.tab===k?"on":"")+'" data-a="tab" data-k="'+k+'">'+esc(k==="all"?t("all"):catName(k))+'</button>';}).join("")+'</div><div id="qres">'+itemsBody()+'</div><p class="note">'+esc(t("disclaimer"))+'</p></div>';}
+'<div class="tabs">'+tabs.map(function(k){return '<button class="chip '+(U.tab===k?"on":"")+'" data-a="tab" data-k="'+k+'" style="display:inline-flex;align-items:center;gap:6px">'+(k==="all"?"":catIco(k,15))+esc(k==="all"?t("all"):catName(k))+'</button>';}).join("")+'</div><div id="qres">'+itemsBody()+'</div><p class="note">'+esc(t("disclaimer"))+'</p></div>';}
 function itemsBody(){var list=U.q.trim()?find(U.q):ITEMS;if(U.tab!=="all")list=list.filter(function(i){return info(i).cat===U.tab;});return rows(list);}
 
 function vLearn(){var z=U.quiz;if(!z){z=U.quiz={i:0,score:0,picked:null};}
@@ -366,7 +377,7 @@ if(z.i>=QUIZ.length){var p=Math.round(z.score/QUIZ.length*100);return '<div clas
 var i=BYID[QUIZ[z.i]],f=info(i);var opts=["food","general","recycle","special"];
 return '<div class="main"><h1 style="font-size:23px">'+esc(t("learnTitle"))+'</h1><div style="display:flex;justify-content:space-between" class="small"><span>'+(z.i+1)+' / '+QUIZ.length+'</span><span>✓ '+z.score+'</span></div><div class="bar"><i style="width:'+(z.i/QUIZ.length*100)+'%"></i></div>'+
 '<div class="card" style="padding:22px;align-items:center;text-align:center"><span style="font-size:24px;font-weight:800">'+esc(nm(i))+'</span><span class="small">'+esc(i.ko)+'</span></div>'+
-opts.map(function(o){var cls="";if(z.picked){if(o===f.cat)cls="ok";else if(o===z.picked)cls="bad";}return '<button class="opt '+cls+'" data-a="answer" data-o="'+o+'" '+(z.picked?"disabled":"")+'>'+esc(catName(o))+'</button>';}).join("")+
+opts.map(function(o){var cls="";if(z.picked){if(o===f.cat)cls="ok";else if(o===z.picked)cls="bad";}return '<button class="opt '+cls+'" data-a="answer" data-o="'+o+'" '+(z.picked?"disabled":"")+' style="display:flex;align-items:center;gap:12px"><span style="color:'+CAT[o].tx+';display:flex">'+catIco(o,22)+'</span>'+esc(catName(o))+'</button>';}).join("")+
 (z.picked?'<div class="card" style="background:'+(z.picked===f.cat?"#F0FDF4":"#FEF2F2")+'"><b>'+esc(z.picked===f.cat?t("correct"):t("wrong")+" "+catName(f.cat))+'</b><span class="small">'+esc(f.why)+'</span></div><button class="btn" data-a="nextq">'+esc(t("next"))+'</button>':"")+'</div>';}
 
 function vArea(){var dn=t("days");var nxt=nextDay();
@@ -376,7 +387,7 @@ genBagCard()+foodCard()+
 '<div class="card"><span class="label" style="color:'+CAT.recycle.tx+'">'+esc(t("cat_recycle"))+'</span><span class="small" style="color:var(--text);font-size:14px">'+esc(t("recText"))+'</span></div>'+
 '<div class="card"><span class="label">'+esc(t("daysTitle"))+'</span><span class="small">'+esc(t("daysHelp"))+'</span><div class="days">'+dn.map(function(d,k){return '<button class="'+(S.days.indexOf(k)>=0?"on":"")+'" data-a="day" data-k="'+k+'" aria-pressed="'+(S.days.indexOf(k)>=0)+'">'+esc(d)+'</button>';}).join("")+'</div><span style="font-size:15px;font-weight:650">'+esc(t("nextColl"))+': '+esc(nxt)+'</span><button class="btn ghost" data-a="remind">'+ico("M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z",20)+esc(t("remindBtn"))+'</button><span class="small">'+esc(t("remindHelp"))+'</span></div>'+
 '<div class="card"><span class="label">'+esc(t("textSize"))+'</span><div class="chips"><button class="chip '+(S.big?"":"on")+'" data-a="big" data-v="0">'+esc(t("normal"))+'</button><button class="chip '+(S.big?"on":"")+'" data-a="big" data-v="1" style="font-size:18px">'+esc(t("large"))+'</button></div></div>'+
-'<div class="card"><span class="label">'+esc(t("theme"))+'</span><div class="chips">'+["auto","light","dark"].map(function(m){return '<button class="chip '+((S.theme||"auto")===m?"on":"")+'" data-a="theme" data-v="'+m+'">'+esc(t(m))+'</button>';}).join("")+'</div></div>'+
+'<div class="card"><span class="label">'+esc(t("theme"))+'</span><div class="chips">'+["auto","light","dark"].map(function(m){return '<button class="chip '+((S.theme||"light")===m?"on":"")+'" data-a="theme" data-v="'+m+'">'+esc(t(m))+'</button>';}).join("")+'</div></div>'+
 '<div class="card"><span class="label">'+esc(t("language"))+'</span><div class="chips">'+LANGS.map(function(x){return '<button class="chip '+(L()===x[0]?"on":"")+'" data-a="lang" data-l="'+x[0]+'">'+x[1]+'</button>';}).join("")+'</div></div>'+
 '<div class="card" style="border:2px dashed #0F766E"><span class="label" style="color:var(--link)">'+esc(t("testTitle"))+'</span><span class="small">'+esc(t("consent"))+'</span><button class="btn" data-a="areasend" '+(U.areaBusy?"disabled":"")+'>'+esc(U.areaBusy?t("sending"):(S.sentOnce?t("updateBtn"):t("sendBtn")))+'</button><span class="small">'+esc(t("testText"))+'</span><button class="btn ghost" data-a="copy">'+esc(t("copy"))+'</button>'+(U.manual?'<span class="small">'+esc(t("copyManual"))+'</span><textarea id="manual" readonly>'+esc(U.manual)+'</textarea>':"")+'</div>'+
 '<div class="card"><span class="label">'+esc(t("version"))+' '+APP_VERSION+' · '+esc(t("whatsNew"))+'</span><span class="small">'+esc(t("v1notes"))+'</span><span class="small">ID: '+S.tid+'</span></div>'+
@@ -388,7 +399,7 @@ return ["SortEasy Gwangju – test results (v"+APP_VERSION+", ID "+S.tid+")","Re
 
 /* ---------- Render & events ---------- */
 var app=document.getElementById("app");
-function applyTheme(){var m=S.theme||"auto",d=m==="dark"||(m==="auto"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.setAttribute("data-theme",d?"dark":"light");var mt=document.querySelector('meta[name="theme-color"]');if(mt)mt.setAttribute("content",d?"#121614":"#0F766E");}
+function applyTheme(){var m=S.theme||"light",d=m==="dark"||(m==="auto"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.setAttribute("data-theme",d?"dark":"light");var mt=document.querySelector('meta[name="theme-color"]');if(mt)mt.setAttribute("content",d?"#121614":"#0F766E");}
 try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",function(){applyTheme();});}catch(e){}
 function render(){document.documentElement.lang=L();applyTheme();var v=U.view,h;
 if(v==="onboard")h=vOnboard();else if(v==="home")h=vHome();else if(v==="scan")h=vScan();else if(v==="pick")h=vPick();else if(v==="result")h=vResult();else if(v==="ai")h=vAi();else if(v==="aiother")h=vAiOther();else if(v==="items")h=vItems();else if(v==="learn")h=vLearn();else if(v==="guide")h=vGuide();else if(v==="rs")h=vRs();else h=vArea();
