@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0F766E">
+<title>SortEasy Gwangju</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SortEasy">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;background:#E9ECE8;color:#1C1F1E;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Noto Sans Bengali","Noto Sans SC","Apple SD Gothic Neo","Malgun Gothic",sans-serif;-webkit-text-size-adjust:100%}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+#app{max-width:480px;min-height:100vh;min-height:100dvh;margin:0 auto;background:#F6F7F4;display:flex;flex-direction:column;position:relative}
+.main{flex:1;padding:20px 18px 24px;display:flex;flex-direction:column;gap:14px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.logo{font-weight:800;font-size:22px;letter-spacing:-.3px}.logo span{color:#0F766E}
+.pill{font-size:13px;color:#4B5552;display:flex;align-items:center;gap:6px}
+h1{margin:0;font-size:27px;line-height:1.2;letter-spacing:-.3px}
+h2{margin:0;font-size:15px;color:#4B5552;font-weight:600}
+.btn{border:0;border-radius:14px;min-height:50px;padding:0 18px;font-size:16px;font-weight:650;background:#0F766E;color:#fff;display:flex;align-items:center;justify-content:center;gap:8px;width:100%}
+.btn.ghost{background:#fff;color:#0F766E;border:1px solid #D5DAD6}
+.btn:disabled{opacity:.4;cursor:default}
+.hero{background:#0F766E;color:#fff;border-radius:20px;padding:20px;display:flex;align-items:center;gap:16px;border:0;width:100%;text-align:left}
+.hero b{font-size:19px;display:block}.hero small{font-size:14px;color:#CCFBF1}
+.card{background:#fff;border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.label{font-size:12px;font-weight:750;letter-spacing:.4px;color:#4B5552;text-transform:uppercase}
+.search{width:100%;min-height:50px;border-radius:14px;border:1px solid #D5DAD6;background:#fff;padding:0 14px 0 42px;font-size:16px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%234B5552' stroke-width='2'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.5-3.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:13px center}
+.list{background:#fff;border-radius:16px;overflow:hidden}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;padding:12px 14px;border:0;border-top:1px solid #EEF0ED;background:#fff;text-align:left;min-height:52px}
+.row:first-child{border-top:0}
+.row .nm{font-size:15px;font-weight:550}.row .ko{font-size:12px;color:#6B7471}
+.tag{font-size:11.5px;font-weight:750;border-radius:999px;padding:5px 10px;white-space:nowrap}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.tile{background:#fff;border-radius:14px;padding:12px;border:0;text-align:left;display:flex;flex-direction:column;gap:6px;min-height:70px}
+.tile .nm{font-size:15px;font-weight:600}.tile .tag{align-self:flex-start}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid #D5DAD6;background:#fff;font-size:15px}
+.chip.on{background:#0F766E;color:#fff;border-color:#0F766E;font-weight:650}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.tabs .chip{white-space:nowrap;min-height:40px;font-size:14px}
+nav{position:sticky;bottom:0;display:flex;justify-content:space-around;background:#fff;border-top:1px solid #E3E6E2;padding:6px 0 calc(8px + env(safe-area-inset-bottom))}
+nav button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:#4B5552;min-width:56px;padding:6px 0}
+nav button.on{color:#0F766E;font-weight:700}
+.back{border:0;background:none;display:flex;align-items:center;gap:4px;font-size:15px;font-weight:600;min-height:44px;padding:0;color:#1C1F1E}
+.result{border-radius:22px;padding:22px;color:#fff;display:flex;flex-direction:column;gap:4px}
+.result .big{font-size:32px;font-weight:800;line-height:1.1}
+.result .sub{font-size:15px;opacity:.92}
+.ko-box{background:#ECFDF5;border-radius:16px;padding:14px 16px;font-size:15px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.small{font-size:13px;color:#4B5552;line-height:1.45}
+.yn{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:14px;color:#4B5552}
+.yn button{min-height:44px;min-width:64px;border-radius:12px;border:1px solid #D5DAD6;background:#fff;font-size:15px}
+.photo{width:100%;max-height:260px;object-fit:cover;border-radius:18px;background:#1E2724}
+.scanbox{background:#111614;color:#fff;border-radius:22px;padding:26px 18px;display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center}
+.frame{width:220px;height:220px;border:3px solid #5EEAD4;border-radius:26px;display:flex;align-items:center;justify-content:center}
+.shutter{display:flex;align-items:center;justify-content:center;gap:10px;background:#fff;color:#111614;border-radius:999px;min-height:56px;padding:0 26px;font-weight:700;font-size:16px;cursor:pointer}
+.shutter input{display:none}
+.opt{width:100%;min-height:54px;border-radius:14px;border:2px solid #D5DAD6;background:#fff;font-size:16px;font-weight:600;text-align:left;padding:0 16px}
+.opt.ok{border-color:#15803D;background:#F0FDF4}.opt.bad{border-color:#B91C1C;background:#FEF2F2}
+.bar{height:8px;background:#E3E6E2;border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:#0F766E}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.days button{min-height:44px;border-radius:10px;border:1px solid #D5DAD6;background:#fff;font-size:13px;padding:0}
+.days button.on{background:#0F766E;color:#fff;border-color:#0F766E;font-weight:700}
+select{min-height:46px;border-radius:12px;border:1px solid #D5DAD6;background:#fff;padding:0 10px;font-size:15px;width:100%}
+textarea{width:100%;min-height:150px;border-radius:12px;border:1px solid #D5DAD6;padding:10px;font-size:13px}
+.overlay{position:fixed;inset:0;background:#fff;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;padding:28px;text-align:center}
+.overlay .k1{font-size:34px;font-weight:800;line-height:1.3}
+.overlay .k2{font-size:36px;font-weight:900;color:#1E3A8A;line-height:1.2}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#1C1F1E;color:#fff;padding:12px 18px;border-radius:12px;font-size:14px;z-index:10;max-width:90vw}
+.spin{width:44px;height:44px;border-radius:50%;border:4px solid #CCFBF1;border-top-color:#0F766E;animation:sp 0.9s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+.note{font-size:12.5px;color:#6B7471;line-height:1.45;text-align:center}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+"use strict";
+/* ---------- Translations ---------- */
+var LANGS=[["en","English"],["bn","বাংলা"],["vi","Tiếng Việt"],["zh","中文"]];
+var T={
+en:{aiLooking:"AI is looking at your photo…",aiFound:"AI found",aiConf:"AI confidence",aiRight:"Was the AI right?",notRight:"Not right? Choose the item",aiAnswer:"AI answer — not in our checked list. Please double-check.",aiFail:"The AI couldn't recognise a waste item. Try another photo or choose the item below.",aiError:"AI is not available right now (no internet or busy). Choose the item below.",privacy:"Photograph only the item — no faces or documents. Photos are sent to Google Gemini AI to identify the item.",scanNote2:"Take a photo. AI will tell you which bin.",chooseItem:"Choose the item",tagline:"Waste sorting help for Gwangju",chooseLang:"Choose your language",chooseDistrict:"Where do you live?",start:"Start",nav_home:"Home",nav_scan:"Scan",nav_items:"Items",nav_learn:"Practice",nav_area:"My area",heroQ:"What are you throwing away?",scanBtn:"Scan an item",scanSub:"Take a photo, get the right bin",searchPh:"Search: bones, pizza box, bottle…",confused:"Most confused items",seeAll:"See all",ruleTitle:"One simple rule",ruleText:"Soft, and an animal could eat it → food waste. Hard (bones, shells, seeds, skins) → general waste.",putIn:"Put it in",why:"Why?",how:"How",showKo:"Show a Korean neighbour",helpful:"Was this helpful?",yes:"Yes",no:"No",thanks:"Thanks for your feedback!",scanAnother:"Scan another item",takePhoto:"Take a photo",retake:"Retake photo",scanNote:"Prototype: after taking the photo, tap what the item is. The full app will recognise it automatically.",whatIsIt:"What is this item?",noResults:"Nothing found. Try another word.",all:"All",cat_food:"Food waste",cat_general:"General waste",cat_recycle:"Recycling",cat_special:"Special collection",learnTitle:"Practice: where does it go?",correct:"Correct!",wrong:"Not quite. The answer is:",next:"Next",score:"Your score",again:"Try again",myDistrict:"My district",bagTitle:"General waste bag",bagText:"Buy 종량제봉투 at a convenience store or mart. Use your own district's bag.",bag3L:"Gwangsan-gu also sells small 3 L bags — good for bones and shells.",foodText:"Drain the water first. Use a food waste bag or your building's food waste bin (some apartments use a card-reader bin).",recText:"Rinse and empty. Separate plastic, cans, glass, paper, vinyl and styrofoam at your building's recycling area.",daysTitle:"My collection days",daysHelp:"Check the sign at your building's collection point or ask your landlord, then tick your days.",nextColl:"Next collection",noDays:"No days set yet",today:"Today",testTitle:"Testing this app?",testText:"Copy your results and send them to the research team on KakaoTalk.",copy:"Copy my test results",copied:"Copied! Paste it in KakaoTalk.",copyManual:"Copy the text below:",disclaimer:"Based on national guidance. Some districts differ — check with your district office.",back:"Back",language:"Language",isRight:"Is this right?",days:["Mon","Tue","Wed","Thu","Fri","Sat","Sun"]},
+bn:{aiLooking:"AI আপনার ছবি দেখছে…",aiFound:"AI খুঁজে পেয়েছে",aiConf:"AI-এর নিশ্চয়তা",aiRight:"AI কি ঠিক বলেছে?",notRight:"ঠিক নয়? জিনিসটি বেছে নিন",aiAnswer:"AI-এর উত্তর — আমাদের যাচাই করা তালিকায় নেই। আবার মিলিয়ে নিন।",aiFail:"AI কোনো বর্জ্য চিনতে পারেনি। আরেকটি ছবি তুলুন বা নিচ থেকে জিনিসটি বেছে নিন।",aiError:"এখন AI পাওয়া যাচ্ছে না (ইন্টারনেট নেই বা ব্যস্ত)। নিচ থেকে জিনিসটি বেছে নিন।",privacy:"শুধু জিনিসটির ছবি তুলুন — মুখ বা কাগজপত্র নয়। জিনিসটি চিনতে ছবি Google Gemini AI-তে পাঠানো হয়।",scanNote2:"ছবি তুলুন। AI বলে দেবে কোন বিনে ফেলবেন।",chooseItem:"জিনিসটি বেছে নিন",tagline:"গোয়াংজুর জন্য বর্জ্য আলাদা করার সহায়িকা",chooseLang:"আপনার ভাষা বেছে নিন",chooseDistrict:"আপনি কোথায় থাকেন?",start:"শুরু করুন",nav_home:"হোম",nav_scan:"স্ক্যান",nav_items:"তালিকা",nav_learn:"অনুশীলন",nav_area:"আমার এলাকা",heroQ:"আপনি কী ফেলছেন?",scanBtn:"জিনিস স্ক্যান করুন",scanSub:"ছবি তুলুন, সঠিক বিন জানুন",searchPh:"খুঁজুন: হাড়, পিৎজা বক্স, বোতল…",confused:"সবচেয়ে বিভ্রান্তিকর জিনিস",seeAll:"সব দেখুন",ruleTitle:"একটি সহজ নিয়ম",ruleText:"নরম এবং পশু খেতে পারে → খাদ্য বর্জ্য। শক্ত (হাড়, খোসা, বীজ, শক্ত ছাল) → সাধারণ বর্জ্য।",putIn:"এখানে ফেলুন",why:"কেন?",how:"কীভাবে",showKo:"কোরিয়ান প্রতিবেশীকে দেখান",helpful:"এটা কি সাহায্য করেছে?",yes:"হ্যাঁ",no:"না",thanks:"মতামতের জন্য ধন্যবাদ!",scanAnother:"আরেকটি স্ক্যান করুন",takePhoto:"ছবি তুলুন",retake:"আবার ছবি তুলুন",scanNote:"প্রোটোটাইপ: ছবি তোলার পর জিনিসটি কী তা বেছে নিন। পূর্ণ অ্যাপ নিজেই চিনে নেবে।",whatIsIt:"এটি কী জিনিস?",noResults:"কিছু পাওয়া যায়নি। অন্য শব্দ লিখুন।",all:"সব",cat_food:"খাদ্য বর্জ্য",cat_general:"সাধারণ বর্জ্য",cat_recycle:"পুনর্ব্যবহার",cat_special:"বিশেষ সংগ্রহ",learnTitle:"অনুশীলন: এটা কোথায় যাবে?",correct:"সঠিক!",wrong:"ঠিক হয়নি। সঠিক উত্তর:",next:"পরবর্তী",score:"আপনার স্কোর",again:"আবার চেষ্টা করুন",myDistrict:"আমার জেলা",bagTitle:"সাধারণ বর্জ্যের ব্যাগ",bagText:"কনভিনিয়েন্স স্টোর বা মার্ট থেকে 종량제봉투 কিনুন। নিজের জেলার ব্যাগই ব্যবহার করুন।",bag3L:"গোয়াংসান-গুতে ছোট ৩ লিটারের ব্যাগও পাওয়া যায় — হাড় ও খোসার জন্য ভালো।",foodText:"আগে পানি ঝরিয়ে নিন। খাদ্য বর্জ্যের ব্যাগ বা ভবনের খাদ্য বর্জ্যের বিন ব্যবহার করুন (কিছু অ্যাপার্টমেন্টে কার্ড-রিডার বিন থাকে)।",recText:"ধুয়ে খালি করুন। ভবনের রিসাইক্লিং জায়গায় প্লাস্টিক, ক্যান, কাচ, কাগজ, ভিনাইল ও স্টাইরোফোম আলাদা করে রাখুন।",daysTitle:"আমার সংগ্রহের দিন",daysHelp:"ভবনের সংগ্রহস্থলের নোটিশ দেখুন বা বাড়িওয়ালাকে জিজ্ঞেস করুন, তারপর দিনগুলো বেছে নিন।",nextColl:"পরবর্তী সংগ্রহ",noDays:"এখনও দিন ঠিক করা হয়নি",today:"আজ",testTitle:"অ্যাপটি পরীক্ষা করছেন?",testText:"আপনার ফলাফল কপি করে KakaoTalk-এ গবেষণা দলকে পাঠান।",copy:"আমার ফলাফল কপি করুন",copied:"কপি হয়েছে! KakaoTalk-এ পেস্ট করুন।",copyManual:"নিচের লেখাটি কপি করুন:",disclaimer:"জাতীয় নির্দেশিকা অনুযায়ী। কিছু জেলায় নিয়ম আলাদা — জেলা অফিসে যাচাই করুন।",back:"ফিরে যান",language:"ভাষা",isRight:"এটা কি ঠিক?",days:["সোম","মঙ্গল","বুধ","বৃহঃ","শুক্র","শনি","রবি"]},
+vi:{aiLooking:"AI đang xem ảnh của bạn…",aiFound:"AI nhận ra",aiConf:"Độ tin cậy của AI",aiRight:"AI có đúng không?",notRight:"Không đúng? Chọn đồ vật",aiAnswer:"Câu trả lời của AI — không có trong danh sách đã kiểm tra. Hãy kiểm tra lại.",aiFail:"AI không nhận ra đồ vật. Hãy chụp lại hoặc chọn đồ vật bên dưới.",aiError:"AI hiện không khả dụng (không có mạng hoặc đang bận). Hãy chọn đồ vật bên dưới.",privacy:"Chỉ chụp đồ vật — không chụp mặt người hay giấy tờ. Ảnh được gửi đến Google Gemini AI để nhận diện.",scanNote2:"Chụp ảnh. AI sẽ cho bạn biết bỏ vào thùng nào.",chooseItem:"Chọn đồ vật",tagline:"Hướng dẫn phân loại rác tại Gwangju",chooseLang:"Chọn ngôn ngữ",chooseDistrict:"Bạn sống ở quận nào?",start:"Bắt đầu",nav_home:"Trang chủ",nav_scan:"Quét",nav_items:"Danh sách",nav_learn:"Luyện tập",nav_area:"Khu vực",heroQ:"Bạn đang vứt gì?",scanBtn:"Quét đồ vật",scanSub:"Chụp ảnh, biết ngay thùng đúng",searchPh:"Tìm: xương, hộp pizza, chai…",confused:"Đồ hay nhầm nhất",seeAll:"Xem tất cả",ruleTitle:"Một quy tắc đơn giản",ruleText:"Mềm và động vật ăn được → rác thực phẩm. Cứng (xương, vỏ sò, hạt, vỏ cứng) → rác thông thường.",putIn:"Bỏ vào",why:"Tại sao?",how:"Cách làm",showKo:"Cho hàng xóm Hàn Quốc xem",helpful:"Thông tin này có hữu ích không?",yes:"Có",no:"Không",thanks:"Cảm ơn phản hồi của bạn!",scanAnother:"Quét đồ khác",takePhoto:"Chụp ảnh",retake:"Chụp lại",scanNote:"Bản thử nghiệm: sau khi chụp, hãy chọn đồ vật. Ứng dụng hoàn chỉnh sẽ tự nhận diện.",whatIsIt:"Đây là đồ gì?",noResults:"Không tìm thấy. Hãy thử từ khác.",all:"Tất cả",cat_food:"Rác thực phẩm",cat_general:"Rác thông thường",cat_recycle:"Tái chế",cat_special:"Thu gom đặc biệt",learnTitle:"Luyện tập: bỏ vào đâu?",correct:"Đúng rồi!",wrong:"Chưa đúng. Đáp án là:",next:"Tiếp",score:"Điểm của bạn",again:"Làm lại",myDistrict:"Quận của tôi",bagTitle:"Túi rác thông thường",bagText:"Mua 종량제봉투 ở cửa hàng tiện lợi hoặc siêu thị. Dùng túi của quận bạn.",bag3L:"Gwangsan-gu còn bán túi nhỏ 3 L — tiện cho xương và vỏ sò.",foodText:"Chắt hết nước trước. Dùng túi rác thực phẩm hoặc thùng của tòa nhà (một số chung cư dùng thùng quẹt thẻ).",recText:"Rửa sạch, đổ hết. Phân loại nhựa, lon, thủy tinh, giấy, ni lông và xốp tại khu tái chế của tòa nhà.",daysTitle:"Ngày thu gom của tôi",daysHelp:"Xem bảng thông báo ở điểm đổ rác hoặc hỏi chủ nhà, rồi chọn ngày.",nextColl:"Lần thu gom tiếp theo",noDays:"Chưa chọn ngày",today:"Hôm nay",testTitle:"Bạn đang thử ứng dụng?",testText:"Sao chép kết quả và gửi cho nhóm nghiên cứu qua KakaoTalk.",copy:"Sao chép kết quả",copied:"Đã sao chép! Dán vào KakaoTalk.",copyManual:"Hãy sao chép nội dung dưới đây:",disclaimer:"Theo hướng dẫn quốc gia. Một số quận có thể khác — hãy kiểm tra với văn phòng quận.",back:"Quay lại",language:"Ngôn ngữ",isRight:"Như vậy có đúng không?",days:["T2","T3","T4","T5","T6","T7","CN"]},
+zh:{aiLooking:"AI正在识别您的照片…",aiFound:"AI识别为",aiConf:"AI置信度",aiRight:"AI识别正确吗？",notRight:"不对？请选择物品",aiAnswer:"AI回答——不在已核对清单中，请再次确认。",aiFail:"AI未能识别出垃圾物品。请重新拍照或在下方选择物品。",aiError:"AI暂时不可用（无网络或繁忙）。请在下方选择物品。",privacy:"只拍物品，不要拍人脸或文件。照片会发送给Google Gemini AI进行识别。",scanNote2:"拍张照片，AI会告诉您扔进哪个桶。",chooseItem:"选择物品",tagline:"光州垃圾分类助手",chooseLang:"选择语言",chooseDistrict:"您住在哪个区？",start:"开始",nav_home:"首页",nav_scan:"扫描",nav_items:"物品",nav_learn:"练习",nav_area:"我的地区",heroQ:"您要扔什么？",scanBtn:"扫描物品",scanSub:"拍张照片，找到正确的垃圾桶",searchPh:"搜索：骨头、披萨盒、瓶子…",confused:"最容易搞错的物品",seeAll:"查看全部",ruleTitle:"一条简单规则",ruleText:"软的、动物能吃的 → 厨余垃圾。硬的（骨头、贝壳、果核、硬皮）→ 一般垃圾。",putIn:"请放入",why:"为什么？",how:"怎么做",showKo:"给韩国邻居看",helpful:"这有帮助吗？",yes:"是",no:"否",thanks:"感谢您的反馈！",scanAnother:"扫描其他物品",takePhoto:"拍照",retake:"重新拍照",scanNote:"原型版：拍照后请点选物品名称。正式版将自动识别。",whatIsIt:"这是什么物品？",noResults:"未找到，请换个词试试。",all:"全部",cat_food:"厨余垃圾",cat_general:"一般垃圾",cat_recycle:"可回收物",cat_special:"特殊回收",learnTitle:"练习：该扔到哪里？",correct:"正确！",wrong:"不太对。正确答案是：",next:"下一题",score:"您的得分",again:"再试一次",myDistrict:"我的区",bagTitle:"一般垃圾袋",bagText:"在便利店或超市购买 종량제봉투，请使用本区的袋子。",bag3L:"光山区还有3升小袋，适合装骨头和贝壳。",foodText:"先沥干水分。使用厨余垃圾袋或楼内厨余桶（部分公寓使用刷卡式垃圾桶）。",recText:"冲洗并倒空。在楼内回收区分开塑料、易拉罐、玻璃、纸、塑料袋和泡沫。",daysTitle:"我的收集日",daysHelp:"查看楼下垃圾投放点的告示或询问房东，然后勾选日期。",nextColl:"下次收集",noDays:"尚未设置日期",today:"今天",testTitle:"正在测试这个应用？",testText:"复制您的结果，通过KakaoTalk发送给研究小组。",copy:"复制我的测试结果",copied:"已复制！请粘贴到KakaoTalk。",copyManual:"请复制以下内容：",disclaimer:"依据国家指南，部分地区可能不同，请向区政府确认。",back:"返回",language:"语言",isRight:"这样对吗？",days:["周一","周二","周三","周四","周五","周六","周日"]}
+};
+/* Why / how by item type */
+var TY={
+bones:{cat:"general",bin:"general",why:{en:"Food waste is turned into animal feed and compost. Bones are too hard for the machines.",bn:"খাদ্য বর্জ্য দিয়ে পশুখাদ্য ও সার বানানো হয়। হাড় মেশিনের জন্য খুব শক্ত।",vi:"Rác thực phẩm được làm thức ăn chăn nuôi và phân bón. Xương quá cứng với máy.",zh:"厨余垃圾会被做成饲料和堆肥，骨头太硬，会损坏机器。"}},
+shells:{cat:"general",bin:"general",why:{en:"Shells are too hard to crush, and animals can't eat them.",bn:"খোসা খুব শক্ত, গুঁড়ো করা যায় না এবং পশু খেতে পারে না।",vi:"Vỏ quá cứng để nghiền và động vật không ăn được.",zh:"贝壳太硬无法粉碎，动物也不能吃。"}},
+seeds:{cat:"general",bin:"general",why:{en:"Big hard seeds can break the food waste machines.",bn:"বড় শক্ত বীজ খাদ্য বর্জ্যের মেশিন নষ্ট করতে পারে।",vi:"Hạt to và cứng có thể làm hỏng máy xử lý rác thực phẩm.",zh:"大而硬的果核会损坏厨余处理机器。"}},
+fibrous:{cat:"general",bin:"general",why:{en:"These skins and shells are too hard or tough to become animal feed.",bn:"এই খোসা ও ছাল পশুখাদ্য হওয়ার জন্য খুব শক্ত।",vi:"Các loại vỏ này quá cứng hoặc dai để làm thức ăn chăn nuôi.",zh:"这些外皮和壳太硬或太韧，不能做饲料。"}},
+tea:{cat:"general",bin:"general",why:{en:"Tea leaves and coffee grounds are not used as animal feed.",bn:"চা পাতা ও কফির গুঁড়া পশুখাদ্য হিসেবে ব্যবহার হয় না।",vi:"Bã trà và bã cà phê không dùng làm thức ăn chăn nuôi.",zh:"茶渣和咖啡渣不用作饲料。"}},
+oil:{cat:"general",bin:"general",why:{en:"Oil blocks pipes and machines.",bn:"তেল পাইপ ও মেশিন আটকে দেয়।",vi:"Dầu làm tắc ống và máy.",zh:"油会堵塞管道和机器。"},how:{en:"Soak small amounts with paper towel or newspaper, then put in general waste. Never pour it down the sink.",bn:"অল্প তেল টিস্যু বা খবরের কাগজে শুষে নিয়ে সাধারণ বর্জ্যে ফেলুন। সিঙ্কে কখনো ঢালবেন না।",vi:"Thấm lượng nhỏ bằng khăn giấy hoặc báo rồi bỏ vào rác thông thường. Không đổ xuống bồn rửa.",zh:"少量油用纸巾或报纸吸干后放入一般垃圾，切勿倒入水槽。"}},
+dirty:{cat:"general",bin:"general",why:{en:"Paper or plastic with food or oil on it can't be recycled.",bn:"খাবার বা তেল লাগা কাগজ বা প্লাস্টিক রিসাইকেল করা যায় না।",vi:"Giấy hoặc nhựa dính thức ăn, dầu mỡ không tái chế được.",zh:"沾有食物或油污的纸和塑料无法回收。"},how:{en:"If you can't wash it clean, put it in general waste.",bn:"পরিষ্কার করতে না পারলে সাধারণ বর্জ্যে ফেলুন।",vi:"Nếu không rửa sạch được, bỏ vào rác thông thường.",zh:"如果洗不干净，放入一般垃圾。"}},
+nonrecyc:{cat:"general",bin:"general",why:{en:"This item can't be recycled.",bn:"এই জিনিস রিসাইকেল করা যায় না।",vi:"Đồ này không tái chế được.",zh:"此物品无法回收。"}},
+soft:{cat:"food",bin:"food",why:{en:"Soft food that animals can eat is turned into feed and compost.",bn:"পশু খেতে পারে এমন নরম খাবার পশুখাদ্য ও সারে পরিণত হয়।",vi:"Thức ăn mềm mà động vật ăn được sẽ làm thức ăn chăn nuôi và phân bón.",zh:"动物能吃的软性食物会被做成饲料和堆肥。"},how:{en:"Drain the water. Remove plastic, toothpicks and napkins. Put in food waste.",bn:"পানি ঝরিয়ে নিন। প্লাস্টিক, টুথপিক ও ন্যাপকিন সরিয়ে খাদ্য বর্জ্যে ফেলুন।",vi:"Chắt nước. Bỏ nhựa, tăm, giấy ăn ra. Bỏ vào rác thực phẩm.",zh:"沥干水分，去掉塑料、牙签和纸巾，放入厨余垃圾。"}},
+rind:{cat:"food",bin:"food",why:{en:"Large rinds count as food waste, but they are big and hard.",bn:"বড় খোসা খাদ্য বর্জ্য, তবে এগুলো বড় ও শক্ত।",vi:"Vỏ dưa lớn là rác thực phẩm nhưng to và cứng.",zh:"大块果皮属于厨余垃圾，但又大又硬。"},how:{en:"Cut into small pieces, then put in food waste.",bn:"ছোট টুকরো করে কেটে খাদ্য বর্জ্যে ফেলুন।",vi:"Cắt nhỏ rồi bỏ vào rác thực phẩm.",zh:"切成小块后放入厨余垃圾。"}},
+pet:{cat:"recycle",bin:"pet",why:{en:"Clean bottles are recycled into new plastic.",bn:"পরিষ্কার বোতল দিয়ে নতুন প্লাস্টিক তৈরি হয়।",vi:"Chai sạch được tái chế thành nhựa mới.",zh:"干净的瓶子会被回收制成新塑料。"},how:{en:"Empty it, remove the label and crush it. Clear bottles go in the clear PET bin if there is one.",bn:"খালি করুন, লেবেল খুলুন ও চাপ দিয়ে ছোট করুন। স্বচ্ছ বোতল আলাদা স্বচ্ছ PET বিনে দিন (থাকলে)।",vi:"Đổ hết, bóc nhãn, bóp dẹp. Chai trong suốt bỏ vào thùng PET trong (nếu có).",zh:"倒空、撕掉标签并压扁。透明瓶放入透明PET专用桶（如有）。"}},
+plastic:{cat:"recycle",bin:"plastic",why:{en:"Clean plastic can be recycled.",bn:"পরিষ্কার প্লাস্টিক রিসাইকেল করা যায়।",vi:"Nhựa sạch có thể tái chế.",zh:"干净的塑料可以回收。"},how:{en:"Empty and rinse it. Put in plastic recycling.",bn:"খালি করে ধুয়ে প্লাস্টিক রিসাইক্লিংয়ে দিন।",vi:"Đổ hết và rửa sạch. Bỏ vào thùng nhựa.",zh:"倒空并冲洗，放入塑料回收。"}},
+can:{cat:"recycle",bin:"can",why:{en:"Metal cans are recycled.",bn:"ধাতুর ক্যান রিসাইকেল হয়।",vi:"Lon kim loại được tái chế.",zh:"金属罐会被回收。"},how:{en:"Empty and rinse it. Put in can recycling.",bn:"খালি করে ধুয়ে ক্যান রিসাইক্লিংয়ে দিন।",vi:"Đổ hết và rửa. Bỏ vào thùng lon.",zh:"倒空冲洗，放入易拉罐回收。"}},
+glass:{cat:"recycle",bin:"glass",why:{en:"Glass bottles are recycled.",bn:"কাচের বোতল রিসাইকেল হয়।",vi:"Chai thủy tinh được tái chế.",zh:"玻璃瓶会被回收。"},how:{en:"Empty it and remove the cap. Put in glass recycling.",bn:"খালি করে ঢাকনা খুলে কাচ রিসাইক্লিংয়ে দিন।",vi:"Đổ hết, tháo nắp. Bỏ vào thùng thủy tinh.",zh:"倒空并取下瓶盖，放入玻璃回收。"}},
+paper:{cat:"recycle",bin:"paper",why:{en:"Clean paper and boxes are recycled.",bn:"পরিষ্কার কাগজ ও বাক্স রিসাইকেল হয়।",vi:"Giấy và hộp sạch được tái chế.",zh:"干净的纸和纸箱会被回收。"},how:{en:"Remove tape and stickers, flatten it. Put in paper recycling.",bn:"টেপ ও স্টিকার খুলে চ্যাপ্টা করে কাগজ রিসাইক্লিংয়ে দিন।",vi:"Bóc băng dính, nhãn dán, gấp dẹp. Bỏ vào thùng giấy.",zh:"撕掉胶带和贴纸，压平后放入纸类回收。"}},
+vinyl:{cat:"recycle",bin:"vinyl",why:{en:"Clean plastic wrappers and bags (vinyl, 비닐) are recycled.",bn:"পরিষ্কার প্লাস্টিকের মোড়ক ও ব্যাগ (ভিনাইল, 비닐) রিসাইকেল হয়।",vi:"Bao bì, túi ni lông sạch (비닐) được tái chế.",zh:"干净的塑料包装和塑料袋（비닐）会被回收。"},how:{en:"Empty it and shake out crumbs. Put in vinyl (비닐) recycling. If very dirty, general waste.",bn:"খালি করে গুঁড়ো ঝেড়ে ফেলুন। ভিনাইল (비닐) রিসাইক্লিংয়ে দিন। খুব নোংরা হলে সাধারণ বর্জ্য।",vi:"Đổ hết, giũ sạch vụn. Bỏ vào thùng ni lông (비닐). Nếu quá bẩn thì bỏ rác thông thường.",zh:"倒空并抖掉碎屑，放入塑料袋（비닐）回收。若很脏则放入一般垃圾。"}},
+styro:{cat:"recycle",bin:"styro",why:{en:"Clean styrofoam is recycled.",bn:"পরিষ্কার স্টাইরোফোম রিসাইকেল হয়।",vi:"Xốp sạch được tái chế.",zh:"干净的泡沫塑料会被回收。"},how:{en:"Remove tape and stickers. Put in styrofoam recycling. If dirty, general waste.",bn:"টেপ ও স্টিকার খুলে স্টাইরোফোম রিসাইক্লিংয়ে দিন। নোংরা হলে সাধারণ বর্জ্য।",vi:"Bóc băng dính, nhãn dán. Bỏ vào thùng xốp. Nếu bẩn thì bỏ rác thông thường.",zh:"撕掉胶带和贴纸，放入泡沫回收。若很脏则放入一般垃圾。"}},
+battery:{cat:"special",bin:"battery",why:{en:"Batteries contain harmful metals.",bn:"ব্যাটারিতে ক্ষতিকর ধাতু থাকে।",vi:"Pin chứa kim loại độc hại.",zh:"电池含有有害金属。"},how:{en:"Put it in a battery collection box (폐건전지 수거함), found at many apartments and community centres.",bn:"ব্যাটারি সংগ্রহ বাক্সে (폐건전지 수거함) দিন — অনেক অ্যাপার্টমেন্ট ও কমিউনিটি সেন্টারে থাকে।",vi:"Bỏ vào hộp thu gom pin (폐건전지 수거함), có ở nhiều chung cư và trung tâm phường.",zh:"放入废电池回收箱（폐건전지 수거함），许多公寓和社区中心都有。"}},
+bulb:{cat:"special",bin:"bulb",why:{en:"Lamps contain harmful materials.",bn:"বাতিতে ক্ষতিকর উপাদান থাকে।",vi:"Bóng đèn chứa chất độc hại.",zh:"灯管含有有害物质。"},how:{en:"Put it in a lamp collection box (폐형광등 수거함) without breaking it.",bn:"না ভেঙে বাতি সংগ্রহ বাক্সে (폐형광등 수거함) দিন।",vi:"Bỏ vào hộp thu gom bóng đèn (폐형광등 수거함), đừng làm vỡ.",zh:"不要打碎，放入废灯管回收箱（폐형광등 수거함）。"}},
+clothes:{cat:"special",bin:"clothes",why:{en:"Clothes can be reused.",bn:"কাপড় আবার ব্যবহার করা যায়।",vi:"Quần áo có thể tái sử dụng.",zh:"衣物可以再利用。"},how:{en:"Put clean clothes in a clothing bin (헌옷수거함).",bn:"পরিষ্কার কাপড় পুরোনো কাপড়ের বিনে (헌옷수거함) দিন।",vi:"Bỏ quần áo sạch vào thùng quần áo cũ (헌옷수거함).",zh:"将干净衣物放入旧衣回收箱（헌옷수거함）。"}},
+bulky:{cat:"special",bin:"bulky",why:{en:"Large items need a paid sticker before collection.",bn:"বড় জিনিস ফেলতে টাকা দিয়ে স্টিকার লাগে।",vi:"Đồ lớn cần dán tem trả phí trước khi thu gom.",zh:"大件物品需付费购买贴纸后才能回收。"},how:{en:"Apply to your district (online or at the community centre), pay the fee and attach the sticker (대형폐기물 스티커).",bn:"জেলায় আবেদন করুন (অনলাইনে বা কমিউনিটি সেন্টারে), ফি দিন ও স্টিকার (대형폐기물 스티커) লাগান।",vi:"Đăng ký với quận (trực tuyến hoặc tại trung tâm phường), trả phí và dán tem (대형폐기물 스티커).",zh:"向所在区申请（网上或社区中心），缴费后贴上贴纸（대형폐기물 스티커）。"}}
+};
+var HOW_GENERAL={en:"Put it in a general waste bag (종량제봉투).",bn:"সাধারণ বর্জ্যের ব্যাগে (종량제봉투) ফেলুন।",vi:"Bỏ vào túi rác thông thường (종량제봉투).",zh:"放入一般垃圾袋（종량제봉투）。"};
+var BIN={
+general:{ko:"일반쓰레기 (종량제봉투)"},food:{ko:"음식물쓰레기"},
+pet:{ko:"투명 페트병",n:{en:"Clear PET bottles",bn:"স্বচ্ছ PET বোতল",vi:"Chai PET trong",zh:"透明PET瓶"}},
+plastic:{ko:"플라스틱",n:{en:"Plastic",bn:"প্লাস্টিক",vi:"Nhựa",zh:"塑料"}},
+can:{ko:"캔",n:{en:"Cans",bn:"ক্যান",vi:"Lon",zh:"易拉罐"}},
+glass:{ko:"유리병",n:{en:"Glass bottles",bn:"কাচের বোতল",vi:"Chai thủy tinh",zh:"玻璃瓶"}},
+paper:{ko:"종이",n:{en:"Paper",bn:"কাগজ",vi:"Giấy",zh:"纸类"}},
+vinyl:{ko:"비닐",n:{en:"Vinyl (bags & wrappers)",bn:"ভিনাইল (ব্যাগ ও মোড়ক)",vi:"Ni lông (túi, bao bì)",zh:"塑料袋和包装"}},
+styro:{ko:"스티로폼",n:{en:"Styrofoam",bn:"স্টাইরোফোম",vi:"Xốp",zh:"泡沫塑料"}},
+battery:{ko:"폐건전지 수거함",n:{en:"Battery box",bn:"ব্যাটারি বাক্স",vi:"Hộp thu pin",zh:"电池回收箱"}},
+bulb:{ko:"폐형광등 수거함",n:{en:"Lamp box",bn:"বাতির বাক্স",vi:"Hộp thu bóng đèn",zh:"灯管回收箱"}},
+clothes:{ko:"헌옷수거함",n:{en:"Clothing bin",bn:"পুরোনো কাপড়ের বিন",vi:"Thùng quần áo cũ",zh:"旧衣回收箱"}},
+bulky:{ko:"대형폐기물 (스티커)",n:{en:"Large item sticker",bn:"বড় জিনিসের স্টিকার",vi:"Tem đồ lớn",zh:"大件垃圾贴纸"}}
+};
+var CAT={food:{c:"#B45309",bg:"#FFF7ED"},general:{c:"#1E3A8A",bg:"#EFF6FF"},recycle:{c:"#0F766E",bg:"#ECFDF5"},special:{c:"#6D28D9",bg:"#F5F3FF"}};
+/* Items: id, type, en, ko, bn, vi, zh, extra search words */
+var ITEMS=[
+["chicken_bones","bones","Chicken bones","닭뼈","মুরগির হাড়","Xương gà","鸡骨头","bone chicken wings fried"],
+["meat_bones","bones","Pork & beef bones","돼지·소 뼈","গরু ও শূকরের হাড়","Xương heo, bò","猪骨、牛骨","bone rib mutton goat"],
+["fish_bones","bones","Fish bones","생선뼈","মাছের কাঁটা","Xương cá","鱼骨","fish bone"],
+["eggshells","shells","Eggshells","달걀 껍데기","ডিমের খোসা","Vỏ trứng","蛋壳","egg shell"],
+["shellfish","shells","Clam, mussel & oyster shells","조개·홍합·굴 껍데기","ঝিনুক ও শামুকের খোসা","Vỏ nghêu, sò, hàu","蛤蜊、贻贝、牡蛎壳","clam mussel oyster shell seafood"],
+["crab","shells","Crab shells","게 껍데기","কাঁকড়ার খোসা","Vỏ cua","蟹壳","crab shell seafood"],
+["fruit_seeds","seeds","Peach, plum & persimmon seeds","복숭아·자두·감 씨","পীচ, বরই ও পার্সিমন বীজ","Hạt đào, mận, hồng","桃核、李子核、柿子核","seed stone pit mango"],
+["onion_skin","fibrous","Onion & garlic skins","양파·마늘 껍질","পেঁয়াজ ও রসুনের খোসা","Vỏ hành, tỏi","洋葱皮、蒜皮","onion garlic peel"],
+["corn","fibrous","Corn husks & cobs","옥수수 껍질·속대","ভুট্টার খোসা ও মোচা","Vỏ và lõi ngô","玉米皮、玉米芯","corn cob"],
+["nut_shells","fibrous","Walnut & peanut shells","호두·땅콩 껍데기","আখরোট ও চীনাবাদামের খোসা","Vỏ óc chó, vỏ lạc","核桃壳、花生壳","nut peanut walnut chestnut"],
+["pineapple","fibrous","Pineapple skin","파인애플 껍질","আনারসের খোসা","Vỏ dứa","菠萝皮","pineapple peel"],
+["tea_bag","tea","Tea bags & tea leaves","티백·찻잎","টি-ব্যাগ ও চা পাতা","Túi trà, bã trà","茶包、茶叶渣","tea"],
+["coffee","tea","Coffee grounds","커피 찌꺼기","ব্যবহৃত কফির গুঁড়া","Bã cà phê","咖啡渣","coffee"],
+["oil","oil","Used cooking oil (small amount)","폐식용유 (소량)","ব্যবহৃত রান্নার তেল (অল্প)","Dầu ăn đã dùng (lượng nhỏ)","废食用油（少量）","oil frying"],
+["pizza_box","dirty","Greasy pizza box","기름 묻은 피자 박스","তেলযুক্ত পিৎজা বক্স","Hộp pizza dính dầu","沾油的披萨盒","pizza box"],
+["dirty_container","dirty","Delivery container you can't clean","씻어도 지저분한 배달 용기","পরিষ্কার না হওয়া ডেলিভারি বক্স","Hộp đồ ăn giao không rửa sạch được","洗不干净的外卖盒","delivery takeout container dirty"],
+["tissue","nonrecyc","Tissues & napkins","휴지·냅킨","টিস্যু ও ন্যাপকিন","Khăn giấy","纸巾、餐巾纸","tissue napkin paper towel"],
+["receipt","nonrecyc","Receipts","영수증","রসিদ","Hóa đơn (giấy in nhiệt)","收据小票","receipt bill"],
+["mask","nonrecyc","Face masks","마스크","মাস্ক","Khẩu trang","口罩","mask"],
+["chopsticks","nonrecyc","Wooden chopsticks & toothpicks","나무젓가락·이쑤시개","কাঠের চপস্টিক ও টুথপিক","Đũa gỗ, tăm","木筷、牙签","chopsticks toothpick"],
+["rice","soft","Leftover rice","남은 밥","বেঁচে যাওয়া ভাত","Cơm thừa","剩饭","rice food leftover"],
+["noodles","soft","Leftover noodles & curry","남은 면·카레","বেঁচে যাওয়া নুডলস ও তরকারি","Mì, cà ri thừa","剩面条、咖喱","noodle curry ramen soup leftover"],
+["bread","soft","Bread","빵","রুটি / পাউরুটি","Bánh mì","面包","bread roti"],
+["banana","soft","Banana peel","바나나 껍질","কলার খোসা","Vỏ chuối","香蕉皮","banana peel"],
+["apple","soft","Apple & orange peels","사과·귤 껍질","আপেল ও কমলার খোসা","Vỏ táo, vỏ quýt","苹果皮、橘子皮","apple orange tangerine peel fruit"],
+["veg","soft","Vegetable scraps","채소 찌꺼기","সবজির টুকরো","Rau thừa","菜叶、菜渣","vegetable cabbage potato carrot"],
+["kimchi","soft","Kimchi","김치","কিমচি","Kim chi","泡菜","kimchi"],
+["meat","soft","Meat & fish (no bones)","고기·생선 살","মাংস ও মাছ (হাড় ছাড়া)","Thịt, cá (không xương)","肉、鱼肉（无骨）","meat fish chicken beef"],
+["watermelon","rind","Watermelon rind","수박 껍질","তরমুজের খোসা","Vỏ dưa hấu","西瓜皮","watermelon melon"],
+["pet","pet","Clear plastic bottle (PET)","투명 페트병","স্বচ্ছ প্লাস্টিকের বোতল","Chai nhựa trong (PET)","透明塑料瓶","bottle water pet plastic"],
+["plastic","plastic","Clean plastic container","깨끗한 플라스틱 용기","পরিষ্কার প্লাস্টিকের বাক্স","Hộp nhựa sạch","干净的塑料容器","plastic container cup"],
+["can","can","Drink can","음료 캔","পানীয়ের ক্যান","Lon nước","饮料罐","can coke beer soda tin"],
+["glass","glass","Glass bottle","유리병","কাচের বোতল","Chai thủy tinh","玻璃瓶","glass bottle soju"],
+["box","paper","Cardboard box","택배 상자","কার্ডবোর্ড বাক্স","Thùng carton","纸箱","box parcel cardboard coupang"],
+["paper","paper","Paper & newspaper","종이·신문지","কাগজ ও খবরের কাগজ","Giấy, báo","纸张、报纸","paper newspaper book"],
+["ramen","vinyl","Ramen & snack wrappers","라면·과자 봉지","রামেন ও স্ন্যাকসের প্যাকেট","Vỏ gói mì, bim bim","泡面袋、零食袋","ramen snack wrapper chips"],
+["plastic_bag","vinyl","Plastic bags","비닐봉지","প্লাস্টিকের ব্যাগ","Túi ni lông","塑料袋","plastic bag vinyl"],
+["styro","styro","Clean styrofoam","깨끗한 스티로폼","পরিষ্কার স্টাইরোফোম","Xốp sạch","干净的泡沫塑料","styrofoam foam"],
+["battery","battery","Batteries","폐건전지","ব্যাটারি","Pin","电池","battery"],
+["bulb","bulb","Fluorescent lamps","폐형광등","ফ্লুরোসেন্ট বাতি","Bóng đèn huỳnh quang","荧光灯管","lamp bulb light"],
+["clothes","clothes","Old clothes","헌옷","পুরোনো কাপড়","Quần áo cũ","旧衣服","clothes shoes"],
+["furniture","bulky","Furniture & large items","가구·대형폐기물","আসবাব ও বড় জিনিস","Đồ nội thất, đồ lớn","家具、大件物品","furniture bed chair desk mattress fridge"]
+].map(function(a){return{id:a[0],type:a[1],en:a[2],ko:a[3],bn:a[4],vi:a[5],zh:a[6],kw:a[7]};});
+var BYID={};ITEMS.forEach(function(i){BYID[i.id]=i;});
+var CONFUSED=["chicken_bones","eggshells","banana","onion_skin","tea_bag","pizza_box"];
+var QUIZ=["chicken_bones","eggshells","banana","onion_skin","rice","fruit_seeds","tea_bag","pizza_box","watermelon","ramen"];
+var DISTRICTS=[["donggu","Dong-gu","동구"],["seogu","Seo-gu","서구"],["namgu","Nam-gu","남구"],["bukgu","Buk-gu","북구"],["gwangsangu","Gwangsan-gu","광산구"]];
+
+/* ---------- AI (Google Gemini) ---------- */
+var AI_URL="https://script.google.com/macros/s/AKfycbyYBl8V_INVSFVSm5uK2klk_d_2pSEIHnDbJ_U2XxjYPyrowJs2sYBbFJhOTEbHhlyQ/exec"; /* Google Apps Script web app URL (the middleman). No API key in this app. */
+function shrink(file){return new Promise(function(res,rej){var img=new Image();img.onload=function(){var m=800,w=img.width,h=img.height,r=Math.min(1,m/Math.max(w,h));var c=document.createElement("canvas");c.width=Math.round(w*r);c.height=Math.round(h*r);c.getContext("2d").drawImage(img,0,0,c.width,c.height);res(c.toDataURL("image/jpeg",0.8).split(",")[1]);};img.onerror=rej;img.src=U.photo;});}
+function callAI(b64){if(AI_URL.indexOf("https://")!==0)return Promise.reject(new Error("AI not set up"));
+return fetch(AI_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({image:b64,lang:L()})}).then(function(r){if(!r.ok)throw new Error("http "+r.status);return r.json();}).then(function(d){
+if(d.error)throw new Error(d.error);var parts=((d.candidates||[])[0]||{}).content;parts=parts&&parts.parts||[];var txt=parts.map(function(p){return p.text||"";}).join("").replace(/```json|```/g,"").trim();return JSON.parse(txt.slice(txt.indexOf("{"),txt.lastIndexOf("}")+1));});}
+function identify(){U.ai={status:"loading"};U.aiMsg=null;U.view="ai";render();
+shrink().then(function(b64){return callAI(b64);}).then(function(j){
+S.log.aiScans++;var id=String(j.id||"").trim();var conf=typeof j.confidence==="number"?j.confidence:null;
+if(BYID[id]){U.item=BYID[id];U.ai={status:"item",conf:conf,rated:false};U.from="scan";U.rated=false;U.showKo=false;logView(id);S.log.aiItems.push(id);save();U.view="result";render();}
+else if(id==="other"&&CAT[j.category]){U.ai={status:"other",conf:conf,rated:false,name:j.item_name||"?",ko:j.item_ko||"",cat:j.category,reason:j.reason||""};S.log.aiOther.push((j.item_name||"?")+" ("+j.category+")");save();U.view="aiother";render();}
+else{S.log.aiUnclear++;save();U.aiMsg="aiFail";U.q="";U.view="pick";render();}
+window.scrollTo(0,0);
+}).catch(function(e){S.log.aiErrors++;save();U.aiMsg="aiError";U.q="";U.view="pick";render();});}
+
+/* ---------- State ---------- */
+var KEY="sorteasy_gj_v1";
+var S={lang:null,district:null,days:[],log:{viewed:[],yes:0,no:0,photos:0,quiz:[],searches:[],aiScans:0,aiRight:0,aiWrong:0,aiItems:[],aiOther:[],aiUnclear:0,aiErrors:0}};
+try{var saved=JSON.parse(localStorage.getItem(KEY)||"null");if(saved){S=Object.assign(S,saved);S.log=Object.assign({viewed:[],yes:0,no:0,photos:0,quiz:[],searches:[],aiScans:0,aiRight:0,aiWrong:0,aiItems:[],aiOther:[],aiUnclear:0,aiErrors:0},saved.log||{});}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+var U={view:S.lang&&S.district?"home":"onboard",item:null,from:"home",tab:"all",q:"",photo:null,quiz:null,rated:false,showKo:false,pickLang:S.lang||"en",pickDist:S.district,manual:null,ai:null,aiMsg:null};
+
+/* ---------- Helpers ---------- */
+function L(){return S.lang||U.pickLang||"en";}
+function t(k){var v=(T[L()]||T.en)[k];return v==null?T.en[k]:v;}
+function tx(o){return o?(o[L()]||o.en):"";}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function nm(i){return i[L()]||i.en;}
+function info(i){var ty=TY[i.type];return{cat:ty.cat,bin:ty.bin,why:tx(ty.why),how:ty.how?tx(ty.how):(ty.cat==="general"?tx(HOW_GENERAL):"")};}
+function catName(c){return t("cat_"+c);}
+function binName(b,c){return BIN[b].n?tx(BIN[b].n):catName(c);}
+function tag(c){return '<span class="tag" style="color:'+CAT[c].c+';background:'+CAT[c].bg+'">'+esc(catName(c))+'</span>';}
+function distName(id){var d=DISTRICTS.find(function(x){return x[0]===id;});return d?d[1]+" "+d[2]:"";}
+function find(q){q=q.trim().toLowerCase();if(!q)return[];return ITEMS.filter(function(i){return[i.en,i.ko,i.bn,i.vi,i.zh,i.kw].join(" ").toLowerCase().indexOf(q)>=0;});}
+function rows(list){if(!list.length)return '<div class="card small">'+esc(t("noResults"))+'</div>';return '<div class="list">'+list.map(function(i){return '<button class="row" data-a="item" data-id="'+i.id+'"><span style="display:flex;flex-direction:column;gap:2px"><span class="nm">'+esc(nm(i))+'</span><span class="ko">'+esc(i.ko)+'</span></span>'+tag(info(i).cat)+'</button>';}).join("")+'</div>';}
+function ico(p,s,c){return '<svg aria-hidden="true" width="'+(s||22)+'" height="'+(s||22)+'" viewBox="0 0 24 24" fill="none" stroke="'+(c||"currentColor")+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="'+p+'"/></svg>';}
+var IC={home:"M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z",scan:"M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M9 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0",items:"M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01",learn:"M12 3l9 5-9 5-9-5zM7 10.5V16c3 2 7 2 10 0v-5.5",area:"M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11zM12 8.5a1.5 1.5 0 1 0 0 3a1.5 1.5 0 1 0 0-3",back:"M15 18l-6-6 6-6",cam:"M3 7h3l2-3h8l2 3h3v13H3zM12 9a4 4 0 1 0 0 8a4 4 0 1 0 0-8",pin:"M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z",full:"M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"};
+function nav(){var v=U.view==="result"||U.view==="pick"||U.view==="ai"||U.view==="aiother"?(U.from==="scan"?"scan":U.from):U.view;var b=[["home","nav_home"],["scan","nav_scan"],["items","nav_items"],["learn","nav_learn"],["area","nav_area"]];return '<nav>'+b.map(function(x){return '<button data-a="go" data-v="'+x[0]+'" class="'+(v===x[0]?"on":"")+'">'+ico(IC[x[0]])+esc(t(x[1]))+'</button>';}).join("")+'</nav>';}
+function logView(id){S.log.viewed.push(id);if(S.log.viewed.length>200)S.log.viewed.shift();save();}
+
+/* ---------- Views ---------- */
+function vOnboard(){var l=U.pickLang;return '<div class="main" style="gap:18px;padding-top:36px"><div class="logo">Sort<span>Easy</span> Gwangju</div><p class="small" style="margin:0">'+esc(T[l].tagline)+'</p>'+
+'<div style="display:flex;flex-direction:column;gap:10px"><h2>'+esc(T[l].chooseLang)+'</h2><div class="chips">'+LANGS.map(function(x){return '<button class="chip '+(l===x[0]?"on":"")+'" data-a="plang" data-l="'+x[0]+'">'+x[1]+'</button>';}).join("")+'</div></div>'+
+'<div style="display:flex;flex-direction:column;gap:10px"><h2>'+esc(T[l].chooseDistrict)+'</h2><div class="chips">'+DISTRICTS.map(function(d){return '<button class="chip '+(U.pickDist===d[0]?"on":"")+'" data-a="pdist" data-d="'+d[0]+'">'+d[1]+' · '+d[2]+'</button>';}).join("")+'</div></div>'+
+'<button class="btn" data-a="startapp" '+(U.pickDist?"":"disabled")+'>'+esc(T[l].start)+'</button><p class="note">'+esc(T[l].disclaimer)+'</p></div>';}
+
+function vHome(){return '<div class="main"><div class="top"><div class="logo">Sort<span>Easy</span></div><div class="pill">'+ico(IC.pin,14)+esc(distName(S.district))+'</div></div>'+
+'<h1>'+esc(t("heroQ"))+'</h1><button class="hero" data-a="go" data-v="scan">'+ico(IC.scan,38,"#fff")+'<span><b>'+esc(t("scanBtn"))+'</b><small>'+esc(t("scanSub"))+'</small></span></button>'+
+'<input class="search" id="q" type="search" placeholder="'+esc(t("searchPh"))+'" value="'+esc(U.q)+'" aria-label="'+esc(t("searchPh"))+'"><div id="qres">'+homeBody()+'</div>'+
+'<div class="card"><span class="label">'+esc(t("ruleTitle"))+'</span><span style="font-size:15px;line-height:1.5">'+esc(t("ruleText"))+'</span></div></div>';}
+function homeBody(){if(U.q.trim())return rows(find(U.q));return '<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px"><h2>'+esc(t("confused"))+'</h2><button class="back" style="color:#0F766E;font-size:14px;min-height:36px" data-a="go" data-v="items">'+esc(t("seeAll"))+'</button></div><div class="grid2">'+CONFUSED.map(function(id){var i=BYID[id];return '<button class="tile" data-a="item" data-id="'+id+'"><span class="nm">'+esc(nm(i))+'</span>'+tag(info(i).cat)+'</button>';}).join("")+'</div>';}
+
+function vScan(){return '<div class="main"><h1>'+esc(t("scanBtn"))+'</h1><div class="scanbox"><div class="frame">'+ico(IC.cam,64,"#B8C2BE")+'</div>'+
+'<label class="shutter">'+ico(IC.cam,22,"#111614")+esc(t("takePhoto"))+'<input id="cam" type="file" accept="image/*" capture="environment"></label>'+
+'<p style="margin:0;font-size:15px;color:#fff;line-height:1.5">'+esc(t("scanNote2"))+'</p><p style="margin:0;font-size:12px;color:#B8C2BE;line-height:1.5">'+esc(t("privacy"))+'</p></div>'+
+'<input class="search" id="q" type="search" placeholder="'+esc(t("searchPh"))+'" value="'+esc(U.q)+'"><div id="qres">'+(U.q.trim()?rows(find(U.q)):"")+'</div></div>';}
+
+function vPick(){return '<div class="main"><button class="back" data-a="go" data-v="scan">'+ico(IC.back)+esc(t("back"))+'</button>'+
+(U.photo?'<img class="photo" src="'+U.photo+'" alt="">':"")+(U.aiMsg?'<div class="card" style="background:#FEF3C7;font-size:14px;line-height:1.45">'+esc(t(U.aiMsg))+'</div>':"")+'<h1 style="font-size:23px">'+esc(t("chooseItem"))+'</h1>'+
+'<input class="search" id="q" type="search" placeholder="'+esc(t("searchPh"))+'" value="'+esc(U.q)+'"><div id="qres">'+pickBody()+'</div>'+
+'<label class="btn ghost" style="cursor:pointer">'+ico(IC.cam,20)+esc(t("retake"))+'<input id="cam" type="file" accept="image/*" capture="environment" style="display:none"></label></div>';}
+function pickBody(){if(U.q.trim())return rows(find(U.q));return '<div class="grid2">'+CONFUSED.concat(["rice","pet","can","box","ramen","battery"]).map(function(id){var i=BYID[id];return '<button class="tile" data-a="item" data-id="'+id+'"><span class="nm">'+esc(nm(i))+'</span><span class="ko" style="font-size:12px;color:#6B7471">'+esc(i.ko)+'</span></button>';}).join("")+'</div>';}
+
+function vResult(){var i=U.item,f=info(i),c=CAT[f.cat];var gw=f.bin==="general"&&S.district==="gwangsangu";
+return '<div class="main"><button class="back" data-a="back">'+ico(IC.back)+esc(t("back"))+'</button>'+
+'<div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:21px;font-weight:750">'+esc(nm(i))+'</span><span class="small">'+esc(i.ko)+'</span></div>'+
+'<div class="result" style="background:'+c.c+'"><span style="font-size:13px;font-weight:700;opacity:.85;text-transform:uppercase">'+esc(t("putIn"))+'</span><span class="big">'+esc(binName(f.bin,f.cat))+'</span><span class="sub">'+esc(BIN[f.bin].ko)+(f.cat!==("x")&&BIN[f.bin].n?" · "+esc(catName(f.cat)):"")+'</span></div>'+aiBanner()+
+'<div class="card"><span class="label">'+esc(t("why"))+'</span><span style="font-size:15px;line-height:1.5">'+esc(f.why)+'</span></div>'+
+(f.how?'<div class="card"><span class="label">'+esc(t("how"))+'</span><span style="font-size:15px;line-height:1.5">'+esc(f.how)+'</span>'+(gw?'<span class="small">'+esc(t("bag3L"))+'</span>':"")+'</div>':"")+
+'<div class="ko-box"><span><b>'+esc(t("showKo"))+'</b><br><span class="small">'+esc(i.ko)+' → '+esc(BIN[f.bin].ko)+'</span></span><button class="chip on" data-a="showko" aria-label="'+esc(t("showKo"))+'">'+ico(IC.full,18,"#fff")+'</button></div>'+
+'<div class="yn">'+(U.rated?'<b style="color:#0F766E">'+esc(t("thanks"))+'</b>':esc(t("helpful"))+' <button data-a="rate" data-r="yes">'+esc(t("yes"))+'</button><button data-a="rate" data-r="no">'+esc(t("no"))+'</button>')+'</div>'+
+'<button class="btn" data-a="go" data-v="scan">'+esc(t("scanAnother"))+'</button><p class="note">'+esc(t("disclaimer"))+'</p></div>'+
+(U.showKo?'<div class="overlay" data-a="hideko"><div class="k1">'+esc(i.ko)+'</div><div class="k2" style="color:'+c.c+'">→ '+esc(BIN[f.bin].ko)+'</div><div style="font-size:24px;font-weight:700">맞나요?</div><div class="small">('+esc(t("isRight"))+')</div><button class="btn ghost" style="max-width:240px" data-a="hideko">'+esc(t("back"))+'</button></div>':"");}
+
+function aiBanner(){var a=U.ai;if(!a||(a.status!=="item"&&a.status!=="other"))return "";
+return (U.photo?'<img class="photo" style="max-height:130px" src="'+U.photo+'" alt="">':"")+'<div class="card" style="background:#ECFDF5;gap:8px"><span class="small" style="color:#0F766E;font-weight:700">'+esc(t("aiFound"))+(a.conf!=null?' · '+esc(t("aiConf"))+' '+Math.round(a.conf*100)+'%':"")+'</span>'+
+(a.rated?'<b style="color:#0F766E;font-size:14px">'+esc(t("thanks"))+'</b>':'<div class="yn">'+esc(t("aiRight"))+' <button data-a="airate" data-r="yes">'+esc(t("yes"))+'</button><button data-a="airate" data-r="no">'+esc(t("no"))+'</button></div>')+
+'<button class="back" style="color:#0F766E;font-size:14px;min-height:40px" data-a="aipick">'+esc(t("notRight"))+'</button></div>';}
+function vAi(){return '<div class="main" style="align-items:center;text-align:center;justify-content:center;min-height:70vh">'+(U.photo?'<img class="photo" src="'+U.photo+'" alt="">':"")+'<div class="spin" aria-hidden="true"></div><h1 style="font-size:22px">'+esc(t("aiLooking"))+'</h1></div>';}
+var CATKO={food:"음식물쓰레기",general:"일반쓰레기 (종량제봉투)",recycle:"재활용",special:"별도 수거"};
+function vAiOther(){var a=U.ai,c=CAT[a.cat];return '<div class="main"><button class="back" data-a="go" data-v="scan">'+ico(IC.back)+esc(t("back"))+'</button>'+
+'<div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:21px;font-weight:750">'+esc(a.name)+'</span><span class="small">'+esc(a.ko)+'</span></div>'+
+'<div class="result" style="background:'+c.c+'"><span style="font-size:13px;font-weight:700;opacity:.85;text-transform:uppercase">'+esc(t("putIn"))+'</span><span class="big">'+esc(catName(a.cat))+'</span><span class="sub">'+esc(CATKO[a.cat])+'</span></div>'+aiBanner()+
+(a.reason?'<div class="card"><span class="label">'+esc(t("why"))+'</span><span style="font-size:15px;line-height:1.5">'+esc(a.reason)+'</span></div>':"")+
+'<div class="card" style="background:#FEF3C7"><span style="font-size:14px;line-height:1.45">'+esc(t("aiAnswer"))+'</span></div>'+
+'<button class="btn" data-a="go" data-v="scan">'+esc(t("scanAnother"))+'</button><p class="note">'+esc(t("disclaimer"))+'</p></div>';}
+
+function vItems(){var tabs=["all","food","general","recycle","special"];return '<div class="main"><h1>'+esc(t("nav_items"))+'</h1><input class="search" id="q" type="search" placeholder="'+esc(t("searchPh"))+'" value="'+esc(U.q)+'">'+
+'<div class="tabs">'+tabs.map(function(k){return '<button class="chip '+(U.tab===k?"on":"")+'" data-a="tab" data-k="'+k+'">'+esc(k==="all"?t("all"):catName(k))+'</button>';}).join("")+'</div><div id="qres">'+itemsBody()+'</div><p class="note">'+esc(t("disclaimer"))+'</p></div>';}
+function itemsBody(){var list=U.q.trim()?find(U.q):ITEMS;if(U.tab!=="all")list=list.filter(function(i){return info(i).cat===U.tab;});return rows(list);}
+
+function vLearn(){var z=U.quiz;if(!z){z=U.quiz={i:0,score:0,picked:null};}
+if(z.i>=QUIZ.length){var p=Math.round(z.score/QUIZ.length*100);return '<div class="main"><h1>'+esc(t("learnTitle"))+'</h1><div class="card" style="align-items:center;padding:28px"><span class="label">'+esc(t("score"))+'</span><span style="font-size:52px;font-weight:850;color:#0F766E">'+z.score+' / '+QUIZ.length+'</span><div class="bar" style="width:100%"><i style="width:'+p+'%"></i></div></div><button class="btn" data-a="quizagain">'+esc(t("again"))+'</button><button class="btn ghost" data-a="go" data-v="items">'+esc(t("nav_items"))+'</button></div>';}
+var i=BYID[QUIZ[z.i]],f=info(i);var opts=["food","general","recycle","special"];
+return '<div class="main"><h1 style="font-size:23px">'+esc(t("learnTitle"))+'</h1><div style="display:flex;justify-content:space-between" class="small"><span>'+(z.i+1)+' / '+QUIZ.length+'</span><span>✓ '+z.score+'</span></div><div class="bar"><i style="width:'+(z.i/QUIZ.length*100)+'%"></i></div>'+
+'<div class="card" style="padding:22px;align-items:center;text-align:center"><span style="font-size:24px;font-weight:800">'+esc(nm(i))+'</span><span class="small">'+esc(i.ko)+'</span></div>'+
+opts.map(function(o){var cls="";if(z.picked){if(o===f.cat)cls="ok";else if(o===z.picked)cls="bad";}return '<button class="opt '+cls+'" data-a="answer" data-o="'+o+'" '+(z.picked?"disabled":"")+'>'+esc(catName(o))+'</button>';}).join("")+
+(z.picked?'<div class="card" style="background:'+(z.picked===f.cat?"#F0FDF4":"#FEF2F2")+'"><b>'+esc(z.picked===f.cat?t("correct"):t("wrong")+" "+catName(f.cat))+'</b><span class="small">'+esc(f.why)+'</span></div><button class="btn" data-a="nextq">'+esc(t("next"))+'</button>':"")+'</div>';}
+
+function vArea(){var dn=t("days");var nxt=nextDay();
+return '<div class="main"><h1>'+esc(t("nav_area"))+'</h1>'+
+'<div class="card" style="background:#0F766E;color:#fff"><span style="font-size:13px;color:#CCFBF1">'+esc(t("myDistrict"))+'</span><select id="dist" aria-label="'+esc(t("myDistrict"))+'" style="background:#fff;color:#1C1F1E">'+DISTRICTS.map(function(d){return '<option value="'+d[0]+'" '+(S.district===d[0]?"selected":"")+'>'+d[1]+' · '+d[2]+'</option>';}).join("")+'</select></div>'+
+'<div class="card"><span class="label" style="color:'+CAT.general.c+'">'+esc(t("bagTitle"))+'</span><span class="small" style="color:#1C1F1E;font-size:14px">'+esc(t("bagText"))+'</span>'+(S.district==="gwangsangu"?'<span class="small">'+esc(t("bag3L"))+'</span>':"")+'</div>'+
+'<div class="card"><span class="label" style="color:'+CAT.food.c+'">'+esc(t("cat_food"))+'</span><span class="small" style="color:#1C1F1E;font-size:14px">'+esc(t("foodText"))+'</span></div>'+
+'<div class="card"><span class="label" style="color:'+CAT.recycle.c+'">'+esc(t("cat_recycle"))+'</span><span class="small" style="color:#1C1F1E;font-size:14px">'+esc(t("recText"))+'</span></div>'+
+'<div class="card"><span class="label">'+esc(t("daysTitle"))+'</span><span class="small">'+esc(t("daysHelp"))+'</span><div class="days">'+dn.map(function(d,k){return '<button class="'+(S.days.indexOf(k)>=0?"on":"")+'" data-a="day" data-k="'+k+'" aria-pressed="'+(S.days.indexOf(k)>=0)+'">'+esc(d)+'</button>';}).join("")+'</div><span style="font-size:15px;font-weight:650">'+esc(t("nextColl"))+': '+esc(nxt)+'</span></div>'+
+'<div class="card"><span class="label">'+esc(t("language"))+'</span><div class="chips">'+LANGS.map(function(x){return '<button class="chip '+(L()===x[0]?"on":"")+'" data-a="lang" data-l="'+x[0]+'">'+x[1]+'</button>';}).join("")+'</div></div>'+
+'<div class="card" style="border:2px dashed #0F766E"><span class="label" style="color:#0F766E">'+esc(t("testTitle"))+'</span><span class="small">'+esc(t("testText"))+'</span><button class="btn" data-a="copy">'+esc(t("copy"))+'</button>'+(U.manual?'<span class="small">'+esc(t("copyManual"))+'</span><textarea id="manual" readonly>'+esc(U.manual)+'</textarea>':"")+'</div>'+
+'<p class="note">'+esc(t("disclaimer"))+'</p></div>';}
+function nextDay(){if(!S.days.length)return t("noDays");var js=new Date().getDay();var today=(js+6)%7;for(var d=0;d<7;d++){var k=(today+d)%7;if(S.days.indexOf(k)>=0)return d===0?t("today"):t("days")[k];}return t("noDays");}
+
+function report(){var lg=S.log;var counts={};lg.viewed.forEach(function(id){counts[id]=(counts[id]||0)+1;});var top=Object.keys(counts).sort(function(a,b){return counts[b]-counts[a];}).map(function(id){return BYID[id].en+(counts[id]>1?" x"+counts[id]:"");});
+return ["SortEasy Gwangju – test results","Date: "+new Date().toLocaleString(),"Language: "+L()+" | District: "+distName(S.district),"Photos taken: "+lg.photos,"Items looked up ("+lg.viewed.length+"): "+(top.join(", ")||"none"),"Searches: "+(lg.searches.slice(-15).join(", ")||"none"),"AI scans: "+lg.aiScans+" | AI right: "+lg.aiRight+" | AI wrong: "+lg.aiWrong+" | Not recognised: "+lg.aiUnclear+" | AI errors: "+lg.aiErrors,"AI found: "+(lg.aiItems.slice(-20).join(", ")||"none"),"AI other items: "+(lg.aiOther.slice(-10).join(", ")||"none"),"Helpful? Yes "+lg.yes+" / No "+lg.no,"Practice scores: "+(lg.quiz.length?lg.quiz.map(function(s){return s+"/"+QUIZ.length;}).join(", "):"not taken"),"Collection days set: "+(S.days.length?"yes":"no")].join("\n");}
+
+/* ---------- Render & events ---------- */
+var app=document.getElementById("app");
+function render(){document.documentElement.lang=L();var v=U.view,h;
+if(v==="onboard")h=vOnboard();else if(v==="home")h=vHome();else if(v==="scan")h=vScan();else if(v==="pick")h=vPick();else if(v==="result")h=vResult();else if(v==="ai")h=vAi();else if(v==="aiother")h=vAiOther();else if(v==="items")h=vItems();else if(v==="learn")h=vLearn();else h=vArea();
+app.innerHTML=h+(v==="onboard"?"":nav());bind();}
+function upd(){var r=document.getElementById("qres");if(!r)return;if(U.view==="home")r.innerHTML=homeBody();else if(U.view==="items")r.innerHTML=itemsBody();else if(U.view==="pick")r.innerHTML=pickBody();else r.innerHTML=U.q.trim()?rows(find(U.q)):"";}
+var sTimer;
+function bind(){var q=document.getElementById("q");if(q)q.addEventListener("input",function(){U.q=q.value;upd();clearTimeout(sTimer);sTimer=setTimeout(function(){var s=U.q.trim();if(s.length>1){S.log.searches.push(s);if(S.log.searches.length>100)S.log.searches.shift();save();}},1200);});
+var cam=document.getElementById("cam");if(cam)cam.addEventListener("change",function(){var f=cam.files&&cam.files[0];if(!f)return;if(U.photo)try{URL.revokeObjectURL(U.photo);}catch(e){}U.photo=URL.createObjectURL(f);S.log.photos++;save();U.q="";U.from="scan";identify();});
+var ds=document.getElementById("dist");if(ds)ds.addEventListener("change",function(){S.district=ds.value;save();render();});
+var m=document.getElementById("manual");if(m){m.focus();m.select();}}
+function toast(msg){var d=document.createElement("div");d.className="toast";d.textContent=msg;document.body.appendChild(d);setTimeout(function(){d.remove();},2200);}
+app.addEventListener("click",function(e){var el=e.target.closest("[data-a]");if(!el)return;var a=el.getAttribute("data-a");
+if(a==="plang"){U.pickLang=el.getAttribute("data-l");render();}
+else if(a==="pdist"){U.pickDist=el.getAttribute("data-d");render();}
+else if(a==="startapp"){S.lang=U.pickLang;S.district=U.pickDist;save();U.view="home";render();}
+else if(a==="go"){var v=el.getAttribute("data-v");if(v!=="pick"){U.ai=null;U.aiMsg=null;}U.view=v;U.q="";U.manual=null;if(v!=="pick")U.from=v;if(v==="learn"&&U.quiz&&U.quiz.i>=QUIZ.length)U.quiz=null;render();window.scrollTo(0,0);}
+else if(a==="item"){if(U.view==="pick"&&U.ai&&U.ai.status==="wrong"){S.log.aiItems.push("corrected:"+el.getAttribute("data-id"));}U.ai=null;U.item=BYID[el.getAttribute("data-id")];if(U.view!=="pick")U.from=U.view;U.rated=false;U.showKo=false;logView(U.item.id);U.view="result";render();window.scrollTo(0,0);}
+else if(a==="back"){U.view=U.from==="scan"&&U.photo?"pick":U.from;U.q="";render();window.scrollTo(0,0);}
+else if(a==="airate"){if(el.getAttribute("data-r")==="yes"){S.log.aiRight++;U.ai.rated=true;save();render();}else{S.log.aiWrong++;save();U.ai={status:"wrong"};U.aiMsg=null;U.q="";U.view="pick";render();window.scrollTo(0,0);}}
+else if(a==="aipick"){if(U.ai&&!U.ai.rated){S.log.aiWrong++;save();}U.ai={status:"wrong"};U.aiMsg=null;U.q="";U.view="pick";render();window.scrollTo(0,0);}
+else if(a==="rate"){if(el.getAttribute("data-r")==="yes")S.log.yes++;else S.log.no++;save();U.rated=true;render();}
+else if(a==="showko"){U.showKo=true;render();}
+else if(a==="hideko"){if(e.target===el||el.tagName==="BUTTON"){U.showKo=false;render();}}
+else if(a==="tab"){U.tab=el.getAttribute("data-k");render();}
+else if(a==="answer"){var z=U.quiz;if(z.picked)return;z.picked=el.getAttribute("data-o");if(z.picked===info(BYID[QUIZ[z.i]]).cat)z.score++;render();}
+else if(a==="nextq"){var z2=U.quiz;z2.i++;z2.picked=null;if(z2.i>=QUIZ.length){S.log.quiz.push(z2.score);save();}render();window.scrollTo(0,0);}
+else if(a==="quizagain"){U.quiz=null;render();}
+else if(a==="day"){var k=+el.getAttribute("data-k");var ix=S.days.indexOf(k);if(ix>=0)S.days.splice(ix,1);else S.days.push(k);save();render();}
+else if(a==="lang"){S.lang=el.getAttribute("data-l");save();render();}
+else if(a==="copy"){var txt=report();var done=function(){U.manual=null;toast(t("copied"));render();};var fail=function(){U.manual=txt;render();};
+if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(txt).then(done,fail);}else{try{var ta=document.createElement("textarea");ta.value=txt;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();var ok=document.execCommand("copy");ta.remove();ok?done():fail();}catch(er){fail();}}}
+});
+render();
+if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}
+</script>
+</body>
+</html>
