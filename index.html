@@ -200,8 +200,8 @@ var aiTimer=null;function stopSteps(){if(aiTimer){clearInterval(aiTimer);aiTimer
 function identify(){U.ai={status:"loading"};U.aiMsg=null;U.aiStep=0;U.view="ai";render();stopSteps();aiTimer=setInterval(function(){if(U.view!=="ai"){stopSteps();return;}if((U.aiStep||0)<2){U.aiStep++;render();}},1700);
 shrink().then(function(b64){if(U.aiStep<1){U.aiStep=1;render();}return callAI(b64);}).then(function(j){stopSteps();
 S.log.aiScans++;var id=String(j.id||"").trim();var conf=typeof j.confidence==="number"?j.confidence:null;
-if(BYID[id]){U.item=BYID[id];U.ai={status:"item",conf:conf,rated:false};U.from="scan";U.rated=false;U.showKo=false;logView(id);S.log.aiItems.push(id);save();U.view="result";render();}
-else if(id==="other"&&CAT[j.category]){U.ai={status:"other",conf:conf,rated:false,name:j.item_name||"?",ko:j.item_ko||"",cat:j.category,reason:j.reason||"",how:j.how||"",where:j.where_ko||""};S.log.aiOther.push((j.item_name||"?")+" ("+j.category+")");var ro={o:1,n:U.ai.name,k:U.ai.ko,c:U.ai.cat,r:U.ai.reason,h:U.ai.how,w:U.ai.where};S.recent=[ro].concat((S.recent||[]).filter(function(x){return !(x&&x.o&&x.n===ro.n);})).slice(0,6);save();U.view="aiother";render();}
+if(BYID[id]){addRecent(id);U.item=BYID[id];U.ai={status:"item",conf:conf,rated:false};U.from="scan";U.rated=false;U.showKo=false;logView(id);S.log.aiItems.push(id);save();U.view="result";render();}
+else if(id==="other"&&CAT[j.category]){U.ai={status:"other",conf:conf,rated:false,name:j.item_name||"?",ko:j.item_ko||"",cat:j.category,reason:j.reason||"",how:j.how||"",where:j.where_ko||""};S.log.aiOther.push((j.item_name||"?")+" ("+j.category+")");addRecent({o:1,n:U.ai.name,k:U.ai.ko,c:U.ai.cat,r:U.ai.reason,h:U.ai.how,w:U.ai.where});save();U.view="aiother";render();}
 else{S.log.aiUnclear++;save();U.aiMsg="aiFail";U.q="";U.view="pick";render();}
 window.scrollTo(0,0);
 }).catch(function(e){stopSteps();S.log.aiErrors++;save();U.aiMsg="aiError";U.q="";U.view="pick";render();});}
@@ -257,12 +257,18 @@ T.vi.aiSteps=["Đang tải ảnh lên…", "AI đang nhận diện đồ vật�
 T.zh.aiSteps=["正在上传照片…", "AI正在识别物品…", "正在查找正确的垃圾桶…"];
 T.ne.aiSteps=["फोटो अपलोड हुँदैछ…", "AI ले वस्तु चिन्दैछ…", "सही बिन खोज्दैछ…"];
 T.uz.aiSteps=["Rasm yuklanmoqda…", "AI narsani aniqlamoqda…", "To‘g‘ri idish izlanmoqda…"];
+Object.assign(T.en,{"recentScans": "Recent scans", "clear": "Clear", "showLess": "Show less"});
+Object.assign(T.bn,{"recentScans": "সাম্প্রতিক স্ক্যান", "clear": "মুছুন", "showLess": "কম দেখান"});
+Object.assign(T.vi,{"recentScans": "Quét gần đây", "clear": "Xóa", "showLess": "Thu gọn"});
+Object.assign(T.zh,{"recentScans": "最近扫描", "clear": "清除", "showLess": "收起"});
+Object.assign(T.ne,{"recentScans": "भर्खरका स्क्यान", "clear": "मेटाउनुहोस्", "showLess": "कम देखाउनुहोस्"});
+Object.assign(T.uz,{"recentScans": "So‘nggi skanerlar", "clear": "Tozalash", "showLess": "Kamroq ko‘rsatish"});
 /* ---------- State ---------- */
 var KEY="sorteasy_gj_v1";var APP_VERSION="1.0";
 var RS1=["chicken_bones","banana","eggshells","pet","tea_bag","rice","pizza_box","battery"],RS2=["fish_bones","apple","shellfish","can","coffee","noodles","dirty_container","bulb"];
 var S={lang:null,district:null,days:[],log:{viewed:[],yes:0,no:0,photos:0,quiz:[],searches:[],aiScans:0,aiRight:0,aiWrong:0,aiItems:[],aiOther:[],aiUnclear:0,aiErrors:0}};
 try{var saved=JSON.parse(localStorage.getItem(KEY)||"null");if(saved){S=Object.assign(S,saved);S.log=Object.assign({viewed:[],yes:0,no:0,photos:0,quiz:[],searches:[],aiScans:0,aiRight:0,aiWrong:0,aiItems:[],aiOther:[],aiUnclear:0,aiErrors:0},saved.log||{});}}catch(e){}
-if(!S.tid){S.tid=Math.random().toString(36).slice(2,8).toUpperCase();}if(!S.recent)S.recent=[];if(!S.rs)S.rs={};
+if(!S.tid){S.tid=Math.random().toString(36).slice(2,8).toUpperCase();}if(!S.recent||!S.recentV2){S.recent=[];S.recentV2=1;}if(!S.rs)S.rs={};
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
 var U={view:S.lang&&S.district?"home":"onboard",item:null,from:"home",tab:"all",q:"",photo:null,quiz:null,rated:false,showKo:false,pickLang:S.lang||"en",pickDist:S.district,manual:null,ai:null,aiMsg:null};
 
@@ -284,7 +290,8 @@ function rows(list){if(!list.length)return '<div class="card small">'+esc(t("noR
 function ico(p,s,c){return '<svg aria-hidden="true" width="'+(s||22)+'" height="'+(s||22)+'" viewBox="0 0 24 24" fill="none" stroke="'+(c||"currentColor")+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="'+p+'"/></svg>';}
 var IC={home:"M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z",scan:"M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M9 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0",items:"M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01",learn:"M12 3l9 5-9 5-9-5zM7 10.5V16c3 2 7 2 10 0v-5.5",area:"M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11zM12 8.5a1.5 1.5 0 1 0 0 3a1.5 1.5 0 1 0 0-3",back:"M15 18l-6-6 6-6",cam:"M3 7h3l2-3h8l2 3h3v13H3zM12 9a4 4 0 1 0 0 8a4 4 0 1 0 0-8",pin:"M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z",full:"M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"};
 function nav(){var v=U.view==="result"||U.view==="pick"||U.view==="ai"||U.view==="aiother"?(U.from==="scan"?"scan":U.from):U.view;var b=[["home","nav_home"],["items","nav_items"],["scan","nav_scan"],["learn","nav_learn"],["area","nav_area"]];return '<nav>'+b.map(function(x){if(x[0]==="scan")return '<button data-a="go" data-v="scan" class="fab'+(v==="scan"?" on":"")+'" aria-label="'+esc(t("scanBtn"))+'"><span class="fabc">'+ico(IC.scan,30,"#fff")+'</span>'+esc(t(x[1]))+'</button>';return '<button data-a="go" data-v="'+x[0]+'" class="'+(v===x[0]?"on":"")+'">'+ico(IC[x[0]])+esc(t(x[1]))+'</button>';}).join("")+'</nav>';}
-function logView(id){S.recent=[id].concat((S.recent||[]).filter(function(x){return x!==id;})).slice(0,6);S.log.viewed.push(id);if(S.log.viewed.length>200)S.log.viewed.shift();save();}
+function addRecent(e){var key=function(x){return x&&x.o?"o:"+x.n:x;};S.recent=[e].concat((S.recent||[]).filter(function(x){return key(x)!==key(e);})).slice(0,20);}
+function logView(id){S.log.viewed.push(id);if(S.log.viewed.length>200)S.log.viewed.shift();save();}
 
 /* ---------- Views ---------- */
 function vOnboard(){var l=U.pickLang;return '<div class="main" style="gap:18px;padding-top:36px"><div class="logo">Sort<span>Easy</span> Gwangju</div><p class="small" style="margin:0">'+esc(T[l].tagline)+'</p>'+
@@ -298,7 +305,11 @@ function vHome(){return '<div class="main"><div class="top"><div class="logo">So
 '<div class="card"><span class="label">'+esc(t("ruleTitle"))+'</span><span style="font-size:15px;line-height:1.5">'+esc(t("ruleText"))+'</span><button class="back" style="color:var(--link);font-size:14px;min-height:40px" data-a="guide">'+esc(t("guideBtn"))+' →</button></div>'+
 (S.rs.sent?'':'<button class="hero" style="background:var(--t-amber);color:var(--text);border:2px solid #F59E0B" data-a="rsopen">'+ico(IC.learn,34,"#B45309")+'<span><b>'+esc(t("rsBtnT"))+'</b><small style="color:var(--muted)">'+esc(t("rsBtnS"))+'</small></span></button>')+'</div>'+(U.distSheet?distSheet():"");}
 function distSheet(){return '<div class="overlay" style="background:rgba(28,31,30,.45);justify-content:flex-end;padding:0" data-a="closesheet"><div role="dialog" aria-label="'+esc(t("chooseDistrict"))+'" style="background:var(--card);width:100%;max-width:480px;border-radius:22px 22px 0 0;padding:22px 18px calc(22px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px;text-align:left"><h2 style="font-size:18px;color:var(--text)">'+esc(t("chooseDistrict"))+'</h2><div class="chips">'+DISTRICTS.map(function(d){return '<button class="chip '+(S.district===d[0]?"on":"")+'" data-a="setdist" data-d="'+d[0]+'">'+d[1]+' · '+d[2]+'</button>';}).join("")+'</div><button class="btn ghost" data-a="closesheet">'+esc(t("back"))+'</button></div></div>';}
-function homeBody(){if(U.q.trim())return rows(find(U.q));return ((S.recent&&S.recent.length)?'<h2 style="margin-bottom:8px">'+esc(t("recent"))+'</h2><div class="chips" style="margin-bottom:14px">'+S.recent.map(function(id,ix){if(id&&id.o)return '<button class="chip" data-a="recentother" data-i="'+ix+'">'+esc(id.n)+'</button>';return BYID[id]?'<button class="chip" data-a="item" data-id="'+id+'">'+esc(nm(BYID[id]))+'</button>':"";}).join("")+'</div>':"")+'<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px"><h2>'+esc(t("confused"))+'</h2><button class="back" style="color:var(--link);font-size:14px;min-height:36px" data-a="go" data-v="items">'+esc(t("seeAll"))+'</button></div><div class="grid2">'+CONFUSED.map(function(id){var i=BYID[id];return '<button class="tile" data-a="item" data-id="'+id+'"><span class="nm">'+esc(nm(i))+'</span>'+tag(info(i).cat)+'</button>';}).join("")+'</div>';}
+function recentBlock(){var r=S.recent||[];if(!r.length)return "";var show=U.recentAll?r:r.slice(0,3);
+return '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><h2 style="display:flex;align-items:center;gap:6px">'+ico(IC.scan,16)+esc(t("recentScans"))+'</h2><button class="back" style="color:var(--c-red);font-size:14px;min-height:36px" data-a="clearrecent">'+esc(t("clear"))+'</button></div>'+
+'<div class="list" style="margin-bottom:8px">'+show.map(function(e,ix){if(e&&e.o)return '<button class="row" data-a="recentother" data-i="'+ix+'"><span style="display:flex;flex-direction:column;gap:2px"><span class="nm">'+esc(e.n)+'</span><span class="ko">'+esc(e.k||"")+'</span></span>'+(CAT[e.c]?tag(e.c):"")+'</button>';var it=BYID[e];return it?'<button class="row" data-a="item" data-id="'+e+'"><span style="display:flex;flex-direction:column;gap:2px"><span class="nm">'+esc(nm(it))+'</span><span class="ko">'+esc(it.ko)+'</span></span>'+tag(info(it).cat)+'</button>':"";}).join("")+'</div>'+
+(r.length>3?'<button class="back" style="color:var(--link);font-size:14px;min-height:40px;margin-bottom:10px" data-a="recentall">'+esc(U.recentAll?t("showLess"):t("seeAll")+" ("+r.length+")")+'</button>':'<div style="height:8px"></div>');}
+function homeBody(){if(U.q.trim())return rows(find(U.q));return recentBlock()+'<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px"><h2>'+esc(t("confused"))+'</h2><button class="back" style="color:var(--link);font-size:14px;min-height:36px" data-a="go" data-v="items">'+esc(t("seeAll"))+'</button></div><div class="grid2">'+CONFUSED.map(function(id){var i=BYID[id];return '<button class="tile" data-a="item" data-id="'+id+'"><span class="nm">'+esc(nm(i))+'</span>'+tag(info(i).cat)+'</button>';}).join("")+'</div>';}
 
 function vScan(){return '<div class="main"><h1>'+esc(t("scanBtn"))+'</h1><div class="scanbox"><div class="frame">'+ico(IC.cam,64,"#B8C2BE")+'</div>'+
 '<label class="shutter">'+ico(IC.cam,22,"#111614")+esc(t("takePhoto"))+'<input id="cam" type="file" accept="image/*" capture="environment"></label>'+
@@ -436,6 +447,8 @@ else if(a==="rssend"){var rr=U.rs;S.rs={a1:rr.a1,a2:rr.a2,ease:rr.ease,again:rr.
 else if(a==="areasend"){U.areaBusy=true;render();sendResults("my_area").then(function(){U.areaBusy=false;S.sentOnce=true;save();render();toast(t("sentOk"));},function(){U.areaBusy=false;render();toast(t("sentFail"));});}
 else if(a==="remind"){if(!S.days.length){toast(t("remindNeed"));return;}try{var blob=new Blob([ics()],{type:"text/calendar;charset=utf-8"});var url=URL.createObjectURL(blob);var lk=document.createElement("a");lk.href=url;lk.download="SortEasy-reminders.ics";document.body.appendChild(lk);lk.click();lk.remove();setTimeout(function(){URL.revokeObjectURL(url);},5000);S.reminder=true;save();}catch(er){toast(t("sentFail"));}}
 else if(a==="recentother"){var x=S.recent[+el.getAttribute("data-i")];if(x){U.photo=null;U.ai={status:"other",recent:true,conf:null,rated:true,name:x.n,ko:x.k,cat:x.c,reason:x.r,how:x.h,where:x.w};U.from="home";U.view="aiother";render();window.scrollTo(0,0);}}
+else if(a==="clearrecent"){S.recent=[];U.recentAll=false;save();upd();}
+else if(a==="recentall"){U.recentAll=!U.recentAll;upd();}
 else if(a==="theme"){S.theme=el.getAttribute("data-v");save();render();}
 else if(a==="big"){S.big=el.getAttribute("data-v")==="1";save();render();}
 else if(a==="home"){S.home=el.getAttribute("data-h");save();render();}
